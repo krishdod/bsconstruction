@@ -1,0 +1,17 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.vscode/
+.idea/
+
+# Node / builds (if added later)
+node_modules/
+dist/
+build/
+.cache/
+
+# Env
+.env
+.env.*
