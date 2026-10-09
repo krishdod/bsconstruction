@@ -17,11 +17,11 @@ const services = [
   { number: "03", title: "Interior finishing", description: "Attention to the details, materials and finishes that make a space feel complete." },
 ];
 
-// Describe the existing imagery rather than claiming unverified completed projects.
+// Visual studies of construction and materials, without completed-project claims.
 const gallery = [
-  { title: "From the ground up", label: "Construction", image: "/hero-bg.webp", alt: "Tower cranes above a building under construction" },
-  { title: "Every detail matters", label: "Site work", image: "/project-2.webp", alt: "Construction worker beside steel reinforcement" },
-  { title: "Working together", label: "Coordination", image: "/about-2.webp", alt: "Construction professionals reviewing work on site" },
+  { title: "From the ground up", label: "Construction", image: "/imagery/structural-construction.webp", alt: "Crane hook above concrete columns, steel reinforcement and formwork on an active construction site", position: "50% 48%" },
+  { title: "Every line matters", label: "Material & structure", image: "/imagery/concrete-detail.webp", alt: "Sunlight tracing the edges of a sculptural concrete stair and exposed concrete walls", position: "58% 50%" },
+  { title: "Spaces, considered.", label: "Interior finishing", image: "/imagery/warm-interior.webp", alt: "Warm timber-lined interior with a pale sofa, dining table and carefully arranged lighting", position: "50% 57%" },
 ];
 
 export default function Home() {
@@ -88,7 +88,7 @@ export default function Home() {
           <div className="page-width">
             <div className="section-heading">
               <div><p className="eyebrow" data-reveal><span className="section-index">03 /</span> Construction in focus</p><h2 id="projects-title" data-reveal>The work behind<br /><span className="text-muted">every building.</span></h2></div>
-              <p className="section-copy" data-reveal>Explore construction, site coordination and the details that bring a building together.</p>
+              <p className="section-copy" data-reveal>Visual studies in construction, materials and interior finishing. A closer look at how buildings take shape.</p>
             </div>
             <div className="project-grid cinematic-gallery">
               {gallery.map((item, index) => (
@@ -96,9 +96,10 @@ export default function Home() {
                 <div className="project-marker" aria-hidden="true" />
                 <figure className="project-card" data-project-scene>
                   <div className="project-surface">
-                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 899px) 100vw, 95vw" />
+                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 767px) calc(100vw - 40px), (max-height: 719px) 33vw, (max-width: 899px) 33vw, (min-width: 1400px) 1280px, calc(100vw - 96px)" style={{ objectPosition: item.position }} />
                   <div className="project-shade" />
                   <span className="project-frame-number" aria-hidden="true">0{index + 1}<span> / 03</span></span>
+                  <span className="project-study-label" aria-hidden="true">Visual study</span>
                   <figcaption><p className="eyebrow">{item.label}</p><h3>{item.title}</h3><span className="project-caption-line" aria-hidden="true" /></figcaption>
                   </div>
                 </figure>

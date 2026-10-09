@@ -189,7 +189,7 @@ h2 { font-weight: 450; letter-spacing: -.045em; line-height: 1.12; }
 .project-card { border-radius: 4px; border: 1px solid #ffffff20; }
 .project-enquiry { position: absolute; right: 20px; top: 20px; z-index: 2; color: #fff; border: 1px solid #ffffff50; width: 44px; height: 44px; display: grid; place-items: center; font-size: 20px; background: #0003; transition: background .4s, transform .4s; }
 .project-enquiry:hover { transform: rotate(45deg); background: #ecc68140; }
-.project-card img { filter: saturate(.55); }
+.project-card img { filter: saturate(.8); }
 .project-card h3 { font-weight: 450; }
 .project-card .eyebrow { color: var(--amber); }
 .text-link { border-color: #ffffff35; }
@@ -282,6 +282,7 @@ h2 { font-weight: 450; letter-spacing: -.045em; line-height: 1.12; }
 .project-card:hover img { transform: none; }
 .project-frame-number { position: absolute; top: 24px; left: 28px; color: #f3e8d2; font-family: var(--font-geist-mono), monospace; font-size: 13px; text-shadow: 0 1px 10px #000; }
 .project-frame-number > span { color: #d1d0cc; font-size: 9px; }
+.project-study-label { position: absolute; top: 24px; right: 28px; padding: 7px 10px; border: 1px solid #ffffff30; background: #10111370; color: #e3dfd5; font: 8px/1.4 var(--font-geist-mono), monospace; letter-spacing: .1em; text-transform: uppercase; }
 .project-caption-line { display: block; width: 55px; height: 1px; background: var(--amber); margin-top: 24px; }
 @media (min-width: 900px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
   .cinematic-desktop .hero-sequence { height: 150svh; min-height: 990px; }
@@ -296,5 +297,6 @@ h2 { font-weight: 450; letter-spacing: -.045em; line-height: 1.12; }
   .cinematic-desktop .project-card figcaption { inset: auto 48px 42px; }
   .cinematic-desktop .project-card h3 { font-size: clamp(40px, 5.5vw, 80px); max-width: 800px; }
   .cinematic-desktop .project-frame-number { top: 32px; left: 48px; }
+  .cinematic-desktop .project-study-label { top: 32px; right: 48px; }
   .cinematic-desktop .project-shade { background: linear-gradient(180deg, #0002, #0000 20%, #000b 100%); }
 }

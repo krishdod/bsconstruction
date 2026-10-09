@@ -24,8 +24,8 @@ const chapters = [
     title: "Plan the work.",
     description: "Align the scope, materials and schedule before work begins.",
     details: ["The scope", "The materials", "The schedule"],
-    image: "/project-1.webp",
-    alt: "A building taking shape on a construction site",
+    image: "/imagery/drafting-plans.webp",
+    alt: "Hands drafting architectural plans beside a ruler and rolled drawings",
   },
   {
     number: "03",
