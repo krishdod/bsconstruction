@@ -7,6 +7,7 @@ import ExperienceMotion from "@/components/ExperienceMotion";
 import PrinciplesMarquee from "@/components/PrinciplesMarquee";
 import CinematicScroll from "@/components/CinematicScroll";
 import CinematicProcess from "@/components/CinematicProcess";
+import SignatureStructure from "@/components/SignatureStructure";
 
 const services = [
   { number: "01", title: "General contracting", description: "Careful coordination of the people, materials and work that bring your building plans to life." },
@@ -127,9 +128,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="vision-section" aria-labelledby="vision-title">
-          <div className="vision-orbit" aria-hidden="true" /><div className="page-width"><p className="eyebrow" data-reveal>Always looking ahead</p><h2 id="vision-title">Go beyond<br /><span className="vision-outline">the expected.<span className="vision-fill" aria-hidden="true">the expected.</span></span></h2><a href="#contact" className="button button-dark">Let&apos;s get started <span aria-hidden="true">↗</span></a></div>
-        </section>
+        <SignatureStructure />
 
         <section id="contact" className="section section-dark" aria-labelledby="contact-title">
           <div className="page-width contact-layout">

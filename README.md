@@ -42,5 +42,7 @@ To check the Cloudflare output locally, run `npm run build:cloudflare` inside `b
 - The background video loads on desktop when motion and data-saving preferences allow it. Mobile visitors receive a lightweight image.
 - The dark gold design includes a skippable blueprint entrance, section transition sweeps, scroll reveals, image parallax and an animated mobile menu. Reduced-motion preferences disable these effects.
 - On larger screens, scrolling frames the hero, draws a blueprint through three process chapters and layers the project images. Phones and short viewports use ordinary document flow with lighter effects.
+- The full hero navigation collapses into a single floating menu control while scrolling. Its ring tracks reading progress; the full-screen site index opens with a circular reveal and remains keyboard accessible.
+- An interactive architectural study assembles a building as visitors scroll. Foundation, Structure and Detail controls highlight its layers; phones and reduced-motion views show the complete illustration.
 
 The root `index.html`, `styles.css` and `script.js` are an older static prototype, not the Next.js application.

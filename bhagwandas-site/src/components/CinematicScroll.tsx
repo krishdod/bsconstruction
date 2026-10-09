@@ -48,18 +48,6 @@ export default function CinematicScroll() {
         }
       }
 
-      const vision = document.querySelector<HTMLElement>(".vision-section");
-      if (vision) {
-        gsap.fromTo(".vision-fill", { clipPath: "inset(0 100% 0 0)" }, {
-          clipPath: "inset(0 0% 0 0)", ease: "none",
-          scrollTrigger: { trigger: vision, start: "top 75%", end: "center 45%", scrub: 0.5, invalidateOnRefresh: true },
-        });
-        gsap.fromTo(".vision-orbit", { y: 65 }, {
-          y: -65, ease: "none",
-          scrollTrigger: { trigger: vision, start: "top bottom", end: "bottom top", scrub: 0.7 },
-        });
-      }
-
       const cards = gsap.utils.toArray<HTMLElement>("[data-project-scene]");
       cards.forEach((card, index) => {
         const marker = card.previousElementSibling;
