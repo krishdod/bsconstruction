@@ -1,0 +1,310 @@
+.lens {
+  --drawing-reveal: 50%;
+  --lens-ink: #102028;
+  --lens-gold: #ecc681;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+
+.filterDefinitions {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.imageFrame {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #ecc68135;
+  background: var(--lens-ink);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.lens[data-ready="true"] .imageFrame { cursor: ew-resize; }
+.range:disabled { cursor: default; opacity: .5; }
+
+.imageFrame::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 12px;
+  border: 1px solid #ecc68140;
+  pointer-events: none;
+}
+
+.photograph,
+.drawingImage {
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+.photograph {
+  filter: saturate(.7) brightness(.82);
+}
+
+.photographLabels { position: absolute; z-index: 3; inset: 0; clip-path: inset(0 0 0 var(--drawing-reveal)); pointer-events: none; }
+
+.drawing {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(0 calc(100% - var(--drawing-reveal)) 0 0);
+  background: var(--lens-ink);
+  pointer-events: none;
+}
+
+.drawingImage {
+  opacity: .9;
+}
+
+.drawingGrid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#ecc68115 1px, transparent 1px),
+    linear-gradient(90deg, #ecc68115 1px, transparent 1px),
+    linear-gradient(#ecc68109 1px, transparent 1px),
+    linear-gradient(90deg, #ecc68109 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+}
+
+.imageLabel,
+.studyTag,
+.drawingNotation {
+  position: absolute;
+  z-index: 3;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: .1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.imageLabel {
+  top: 26px;
+  padding: 7px 9px;
+  border: 1px solid #ecc68150;
+  background: #102028e8;
+  color: var(--lens-gold);
+  white-space: nowrap;
+}
+
+.siteLabel {
+  right: 26px;
+  background: #101316cf;
+  color: #f0f0ed;
+  border-color: #ffffff40;
+}
+
+.drawingLabel {
+  left: 26px;
+}
+
+.draftingMarks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--lens-gold);
+  stroke-width: .7;
+  opacity: .6;
+}
+
+.drawingNotation {
+  left: 26px;
+  bottom: 26px;
+  color: var(--lens-gold);
+}
+
+.divider {
+  position: absolute;
+  z-index: 5;
+  inset-block: 0;
+  left: var(--drawing-reveal);
+  width: 1px;
+  background: var(--lens-gold);
+  box-shadow: 0 0 14px #00000070;
+  pointer-events: none;
+}
+
+.dividerHandle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--lens-gold);
+  border-radius: 50%;
+  background: #102028ec;
+  box-shadow: 0 0 0 6px #10202826;
+}
+
+.dividerHandle svg {
+  width: 30px;
+  height: 20px;
+  stroke: var(--lens-gold);
+  stroke-width: 1.2;
+}
+
+.studyTag {
+  right: 26px;
+  bottom: 26px;
+  z-index: 6;
+  color: #f0f0ed;
+  padding: 6px 8px;
+  background: #101316c9;
+  border-left: 1px solid var(--lens-gold);
+}
+
+.caption {
+  padding-top: 18px;
+}
+
+.controlHeading,
+.rangeLabels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.controlHeading label {
+  color: var(--lens-gold);
+  font-size: 10px;
+}
+
+.controlHeading > span {
+  color: #a1a2a6;
+  white-space: nowrap;
+}
+
+.range {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin: 4px 0 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  border-radius: 2px;
+  outline-offset: 3px;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, #ecc681 0%, #ecc681 var(--drawing-reveal), #ffffff30 var(--drawing-reveal), #ffffff30 100%);
+}
+
+.range::-moz-range-track {
+  height: 2px;
+  background: #ffffff30;
+}
+
+.range::-moz-range-progress {
+  height: 2px;
+  background: var(--lens-gold);
+}
+
+.range::-webkit-slider-thumb {
+  width: 44px;
+  height: 44px;
+  margin-top: -21px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--lens-gold);
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent 46%, var(--lens-gold) 46%, var(--lens-gold) 49%, transparent 49%, transparent 54%, var(--lens-gold) 54%, var(--lens-gold) 57%, transparent 57%) #102028;
+  box-shadow: 0 0 0 5px #0c0d0f;
+  transition: background-color .2s, box-shadow .2s;
+}
+
+.range::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--lens-gold);
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent 46%, var(--lens-gold) 46%, var(--lens-gold) 49%, transparent 49%, transparent 54%, var(--lens-gold) 54%, var(--lens-gold) 57%, transparent 57%) #102028;
+  box-shadow: 0 0 0 5px #0c0d0f;
+}
+
+.range:hover::-webkit-slider-thumb,
+.range:focus-visible::-webkit-slider-thumb {
+  background-color: #223943;
+  box-shadow: 0 0 0 5px #0c0d0f, 0 0 20px #ecc68120;
+}
+
+.range:focus-visible {
+  outline: 2px solid var(--lens-gold);
+}
+
+.rangeLabels {
+  color: #a1a2a6;
+}
+
+.description {
+  margin: 14px 0 0;
+  color: #94969c;
+  font-size: 11px;
+  line-height: 1.7;
+  max-width: 48ch;
+}
+
+@media (max-width: 767px) {
+  .imageFrame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .controlHeading {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+
+  .imageLabel {
+    top: 20px;
+    font-size: 8px;
+  }
+
+  .drawingLabel,
+  .drawingNotation {
+    left: 20px;
+  }
+
+  .siteLabel,
+  .studyTag {
+    right: 20px;
+  }
+
+  .drawingNotation,
+  .studyTag {
+    bottom: 20px;
+    font-size: 8px;
+  }
+
+  .draftingMarks {
+    opacity: .4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .range::-webkit-slider-thumb {
+    transition: none;
+  }
+}

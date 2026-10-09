@@ -24,6 +24,7 @@ export default function SiteHeader() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const animationsRef = useRef<Animation[]>([]);
   const closingRef = useRef(false);
+  const focusOnCollapseRef = useRef(false);
 
   useEffect(() => {
     let frame = 0;
@@ -35,7 +36,11 @@ export default function SiteHeader() {
       const y = window.scrollY;
       const threshold = Math.min(220, Math.max(120, window.innerHeight * 0.28));
       const nextCollapsed = y > threshold;
-      if (nextCollapsed !== lastCollapsed) { lastCollapsed = nextCollapsed; setCollapsed(nextCollapsed); }
+      if (nextCollapsed !== lastCollapsed) {
+        lastCollapsed = nextCollapsed;
+        focusOnCollapseRef.current = nextCollapsed && Boolean(expandedRef.current?.contains(document.activeElement));
+        setCollapsed(nextCollapsed);
+      }
       const distance = document.documentElement.scrollHeight - window.innerHeight;
       headerRef.current?.style.setProperty("--nav-progress", String(distance > 0 ? Math.min(1, y / distance) : 0));
       let current = "#home";
@@ -59,7 +64,22 @@ export default function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    if (collapsed && expandedRef.current?.contains(document.activeElement)) triggerRef.current?.focus({ preventScroll: true });
+    const shouldFocus = collapsed && focusOnCollapseRef.current;
+    focusOnCollapseRef.current = false;
+    if (!shouldFocus) return;
+    // A hidden-to-visible CSS transition can still be hidden in its first frame.
+    let frame = 0;
+    const moveFocus = () => {
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+      if (getComputedStyle(trigger).visibility !== "visible") {
+        frame = requestAnimationFrame(moveFocus);
+        return;
+      }
+      trigger.focus({ preventScroll: true });
+    };
+    frame = requestAnimationFrame(moveFocus);
+    return () => cancelAnimationFrame(frame);
   }, [collapsed]);
 
   const stopAnimations = useCallback(() => {
@@ -153,6 +173,11 @@ export default function SiteHeader() {
             <i /><i />
           </span>
         </button>
+        <div className={styles.surveyRail} aria-hidden="true">
+          <span className={styles.railLabel}>B+S / Site index</span>
+          <div className={styles.railTicks}><span /></div>
+          <span className={styles.railSection}>0{navigation.findIndex((item) => item.href === activeSection) + 1}<span>{navigation.find((item) => item.href === activeSection)?.label}</span></span>
+        </div>
       </header>
       <dialog ref={dialogRef} id="site-menu" className={styles.dialog} aria-label="Site navigation" data-lenis-prevent onClose={finishClosing} onCancel={(event) => { event.preventDefault(); void closeMenu(); }}>
         <div className={styles.dialogGrid} aria-hidden="true" />

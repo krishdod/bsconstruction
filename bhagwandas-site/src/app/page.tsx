@@ -8,6 +8,8 @@ import PrinciplesMarquee from "@/components/PrinciplesMarquee";
 import CinematicScroll from "@/components/CinematicScroll";
 import CinematicProcess from "@/components/CinematicProcess";
 import SignatureStructure from "@/components/SignatureStructure";
+import ConstructionLens from "@/components/ConstructionLens";
+import serviceStyles from "./services.module.css";
 
 const services = [
   { number: "01", title: "General contracting", description: "Careful coordination of the people, materials and work that bring your building plans to life." },
@@ -62,18 +64,18 @@ export default function Home() {
                 <h2 id="solutions-title" data-reveal>Quality is our standard.<br /><span className="text-muted">In everything we build.</span></h2>
                 <p className="section-copy" data-reveal>Bhagwandas &amp; Sons began in 1997 with interior finishing. Today, our work brings together general contracting and construction management, with the same care for craftsmanship and detail.</p>
               </div>
-              <div className="section-image story-image" data-reveal="image">
-                <Image src="/project-1.webp" alt="A building taking shape on a construction site" fill sizes="(max-width: 767px) 100vw, 50vw" data-parallax />
-                <span className="image-caption">A vision. Taking shape.</span>
-              </div>
+              <ConstructionLens />
             </div>
-            <div className="service-grid">
+            <div className={serviceStyles.register}>
+              <div className={serviceStyles.registerHeading} aria-hidden="true"><span>Our capabilities</span><span>From plan to finishing detail</span></div>
               {services.map((service) => (
-                <article className="service-card" key={service.number} data-reveal="card">
-                  <span className="service-number">{service.number}</span>
-                  <span className="service-arrow" aria-hidden="true">↗</span>
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
+                <article key={service.number} data-reveal="card">
+                  <a className={serviceStyles.row} href="#contact" aria-label={`Discuss ${service.title.toLowerCase()}`}>
+                    <span className={serviceStyles.number} aria-hidden="true">{service.number}</span>
+                    <h3>{service.title}</h3>
+                    <p>{service.description}</p>
+                    <span className={serviceStyles.arrow} aria-hidden="true">↗</span>
+                  </a>
                 </article>
               ))}
             </div>
