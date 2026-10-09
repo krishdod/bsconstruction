@@ -16,6 +16,23 @@ Open http://localhost:3000. To check a production build, run `npm run build` fol
 
 For the existing Vercel project, set the Root Directory to `bhagwandas-site`, use the Next.js framework preset, and build with `npm run build`.
 
+### Cloudflare Pages (free static hosting)
+
+Import this GitHub repository as a **Pages** project, then set:
+
+- Production branch: `codex/site-usability-performance` (the branch containing the latest website).
+- Root directory: `bhagwandas-site` (required; the repository root has no `package.json`).
+- Framework preset: `Next.js (Static HTML Export)`.
+- Build command: `npm run build:cloudflare`.
+- Build output directory: `out` (relative to the root directory above).
+- Environment variable: `NODE_VERSION=22`.
+
+Save the settings and deploy the latest commit from this branch. Cloudflare gives the project a `*.pages.dev` address and rebuilds it on new pushes. If a deployment reports that `/opt/buildhome/repo/package.json` is missing, correct the **Root directory** setting before retrying.
+
+The Cloudflare build enables Next.js static export, uses the existing WebP images without a server image optimizer, and excludes only the unused `logo-animation.mp4` from the generated upload because it exceeds Pages' 25 MiB file limit. The original video remains in `public/`. All animations and the email-draft enquiry form work in the browser. Normal local and Vercel builds keep their existing Next.js server behavior.
+
+To check the Cloudflare output locally, run `npm run build:cloudflare` inside `bhagwandas-site`, then serve `out/` with a static file server, for example `python -m http.server 3003 --directory out`. Use a normal `npm run build` again before `npm start`.
+
 ## Content and contact
 
 - Contact links and the enquiry form use `krishdodiya0212@gmail.com`.
