@@ -23,5 +23,6 @@ For the existing Vercel project, set the Root Directory to `bhagwandas-site`, us
 - Gallery captions describe the existing imagery. Add verified project names, locations and completion details when available.
 - Images use optimized WebP copies with responsive sizing and lazy loading; original JPEGs are retained.
 - The background video loads on desktop when motion and data-saving preferences allow it. Mobile visitors receive a lightweight image.
+- The dark gold design includes a skippable blueprint entrance, section transition sweeps, scroll reveals, image parallax and an animated mobile menu. Reduced-motion preferences disable these effects.
 
 The root `index.html`, `styles.css` and `script.js` are an older static prototype, not the Next.js application.
