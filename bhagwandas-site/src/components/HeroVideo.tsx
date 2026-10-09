@@ -49,14 +49,18 @@ export default function HeroVideo() {
 
   return (
     <>
-      <Image src="/hero-bg.webp" alt="" fill sizes="100vw" priority className="hero-poster" />
-      {allowVideo && (
-        <>
+      <div className="hero-media" aria-hidden="true">
+        <div className="hero-camera">
+        <Image src="/hero-bg.webp" alt="" fill sizes="100vw" priority className="hero-poster" />
+        {allowVideo && (
           <video ref={videoRef} className="hero-video" autoPlay muted loop playsInline preload="none" poster="/hero-bg.webp" aria-hidden="true">
             <source src="/hero-video.mp4" type="video/mp4" />
           </video>
+        )}
+        </div>
+      </div>
+      {allowVideo && (
           <button className="video-toggle" type="button" aria-label={paused ? "Play background video" : "Pause background video"} onClick={() => setPaused(!paused)}><span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span> {paused ? "Play video" : "Pause video"}</button>
-        </>
       )}
     </>
   );

@@ -374,3 +374,35 @@ h2 { font-weight: 450; letter-spacing: -.045em; line-height: 1.12; }
   .marquee-track { transform: none; }
   .marquee-toggle { display: none; }
 }
+
+/* Scroll scenes use native document flow and keep readable static fallbacks. */
+.hero-sequence { position: relative; background: #0c0d0f; }
+.hero-media { position: absolute; inset: 0; overflow: hidden; }
+.hero-camera { position: absolute; inset: 0; transform-origin: 50% 60%; }
+.project-scene { min-width: 0; }
+.project-marker { height: 0; pointer-events: none; }
+.project-surface { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: #17181b; transform-origin: 50% 0; }
+.project-surface img { transition: none; }
+.project-card:hover img { transform: none; }
+.project-frame-number { position: absolute; top: 24px; left: 28px; color: #f3e8d2; font-family: var(--font-geist-mono), monospace; font-size: 13px; text-shadow: 0 1px 10px #000; }
+.project-frame-number > span { color: #d1d0cc; font-size: 9px; }
+.project-caption-line { display: block; width: 55px; height: 1px; background: var(--amber); margin-top: 24px; }
+.vision-outline { display: inline-block; position: relative; }
+.vision-section h2 .vision-fill { position: absolute; inset: 0; color: #141414; -webkit-text-stroke: 0; white-space: nowrap; }
+.vision-orbit { animation: none; }
+.vision-orbit::before { animation: orbit-rotate 70s linear infinite; }
+@media (min-width: 900px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  .cinematic-desktop .hero-sequence { height: 150svh; min-height: 990px; }
+  .cinematic-desktop .hero { position: sticky; top: 0; min-height: 720px; height: 100svh; }
+  .cinematic-desktop .cinematic-gallery { display: block; padding-bottom: 32px; }
+  .cinematic-desktop .project-scene { display: contents; }
+  .cinematic-desktop .project-card { position: sticky; top: 112px; height: 62svh; min-height: 370px; max-height: 680px; aspect-ratio: auto; overflow: visible; margin-bottom: 32px; border: 0; }
+  .cinematic-desktop .project-scene:nth-child(2) .project-card { top: 124px; }
+  .cinematic-desktop .project-scene:nth-child(3) .project-card { top: 136px; }
+  .cinematic-desktop .project-surface { border: 1px solid #ffffff25; box-shadow: 0 -20px 60px #0005; }
+  .cinematic-desktop .project-surface img { object-position: center 45%; }
+  .cinematic-desktop .project-card figcaption { inset: auto 48px 42px; }
+  .cinematic-desktop .project-card h3 { font-size: clamp(40px, 5.5vw, 80px); max-width: 800px; }
+  .cinematic-desktop .project-frame-number { top: 32px; left: 48px; }
+  .cinematic-desktop .project-shade { background: linear-gradient(180deg, #0002, #0000 20%, #000b 100%); }
+}

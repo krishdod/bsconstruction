@@ -5,6 +5,8 @@ import ContactForm from "@/components/ContactForm";
 import CopyrightYear from "@/components/CopyrightYear";
 import ExperienceMotion from "@/components/ExperienceMotion";
 import PrinciplesMarquee from "@/components/PrinciplesMarquee";
+import CinematicScroll from "@/components/CinematicScroll";
+import CinematicProcess from "@/components/CinematicProcess";
 
 const services = [
   { number: "01", title: "General contracting", description: "Careful coordination of the people, materials and work that bring your building plans to life." },
@@ -25,8 +27,10 @@ export default function Home() {
       <a href="#main-content" className="skip-link">Skip to content</a>
       <SiteHeader />
       <ExperienceMotion />
+      <CinematicScroll />
       <main id="main-content" tabIndex={-1}>
-        <section id="home" className="hero" aria-labelledby="hero-title">
+        <div id="home" className="hero-sequence">
+        <section className="hero" aria-labelledby="hero-title">
           <HeroVideo />
           <div className="hero-shade" />
           <div className="hero-grid" aria-hidden="true" />
@@ -45,6 +49,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        </div>
 
         <PrinciplesMarquee />
 
@@ -74,23 +79,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="process" className="section section-dark" aria-labelledby="process-title">
-          <div className="page-width split-layout">
-            <div className="section-image" data-reveal="image">
-              <Image src="/about-1.webp" alt="Construction team discussing plans together" fill sizes="(max-width: 767px) 100vw, 50vw" data-parallax />
-            </div>
-            <div>
-              <p className="eyebrow" data-reveal><span className="section-index">02 /</span> Our client commitment</p>
-              <h2 id="process-title" data-reveal>A good build starts with a <span className="text-accent">good conversation.</span></h2>
-              <p className="section-copy" data-reveal>We take the time to understand your plans, keep communication clear and pay attention to the work at every stage.</p>
-              <ol className="process-list">
-                <li data-reveal="card"><span>01</span><div><h3>Understand your vision</h3><p>Talk through your needs, location and priorities.</p></div></li>
-                <li data-reveal="card"><span>02</span><div><h3>Plan the work</h3><p>Align the scope, materials and schedule before work begins.</p></div></li>
-                <li data-reveal="card"><span>03</span><div><h3>Build with care</h3><p>Coordinate the site and stay in touch as the work progresses.</p></div></li>
-              </ol>
-            </div>
-          </div>
-        </section>
+        <CinematicProcess />
 
         <section id="projects" className="section section-light" aria-labelledby="projects-title">
           <div className="page-width">
@@ -98,14 +87,19 @@ export default function Home() {
               <div><p className="eyebrow" data-reveal><span className="section-index">03 /</span> Construction in focus</p><h2 id="projects-title" data-reveal>The work behind<br /><span className="text-muted">every building.</span></h2></div>
               <p className="section-copy" data-reveal>Explore construction, site coordination and the details that bring a building together.</p>
             </div>
-            <div className="project-grid">
-              {gallery.map((item) => (
-                <figure className="project-card" key={item.title} data-reveal="image">
-                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 767px) 100vw, 33vw" />
+            <div className="project-grid cinematic-gallery">
+              {gallery.map((item, index) => (
+                <div className="project-scene" key={item.title}>
+                <div className="project-marker" aria-hidden="true" />
+                <figure className="project-card" data-project-scene>
+                  <div className="project-surface">
+                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 899px) 100vw, 95vw" />
                   <div className="project-shade" />
-                  <a className="project-enquiry" href="#contact" aria-label={`Discuss ${item.label.toLowerCase()} with us`}><span aria-hidden="true">↗</span></a>
-                  <figcaption><p className="eyebrow">{item.label}</p><h3>{item.title}</h3></figcaption>
+                  <span className="project-frame-number" aria-hidden="true">0{index + 1}<span> / 03</span></span>
+                  <figcaption><p className="eyebrow">{item.label}</p><h3>{item.title}</h3><span className="project-caption-line" aria-hidden="true" /></figcaption>
+                  </div>
                 </figure>
+                </div>
               ))}
             </div>
             <a className="text-link" href="#contact">Have something in mind? Let&apos;s talk about it <span aria-hidden="true">↗</span></a>
@@ -134,7 +128,7 @@ export default function Home() {
         </section>
 
         <section className="vision-section" aria-labelledby="vision-title">
-          <div className="vision-orbit" aria-hidden="true" /><div className="page-width"><p className="eyebrow" data-reveal>Always looking ahead</p><h2 id="vision-title" data-reveal>Go beyond<br /><span>the expected.</span></h2><a href="#contact" className="button button-dark">Let&apos;s get started <span aria-hidden="true">↗</span></a></div>
+          <div className="vision-orbit" aria-hidden="true" /><div className="page-width"><p className="eyebrow" data-reveal>Always looking ahead</p><h2 id="vision-title">Go beyond<br /><span className="vision-outline">the expected.<span className="vision-fill" aria-hidden="true">the expected.</span></span></h2><a href="#contact" className="button button-dark">Let&apos;s get started <span aria-hidden="true">↗</span></a></div>
         </section>
 
         <section id="contact" className="section section-dark" aria-labelledby="contact-title">
