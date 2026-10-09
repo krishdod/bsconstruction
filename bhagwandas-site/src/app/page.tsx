@@ -1,445 +1,151 @@
-"use client";
+import Image from "next/image";
+import SiteHeader from "@/components/SiteHeader";
+import HeroVideo from "@/components/HeroVideo";
+import ContactForm from "@/components/ContactForm";
+import CopyrightYear from "@/components/CopyrightYear";
+import ExperienceMotion from "@/components/ExperienceMotion";
+import PrinciplesMarquee from "@/components/PrinciplesMarquee";
+import CinematicScroll from "@/components/CinematicScroll";
+import CinematicProcess from "@/components/CinematicProcess";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Link from "next/link";
-import LoadingScreen from "@/components/LoadingScreen";
+const services = [
+  { number: "01", title: "General contracting", description: "Careful coordination of the people, materials and work that bring your building plans to life." },
+  { number: "02", title: "Construction management", description: "A clear plan, practical scheduling and communication throughout the construction process." },
+  { number: "03", title: "Interior finishing", description: "Attention to the details, materials and finishes that make a space feel complete." },
+];
 
-gsap.registerPlugin(ScrollTrigger);
-
-const projects = [
-  { title: "Modern Office Complex", category: "Commercial", year: "2023" },
-  { title: "Luxury Residential Tower", category: "Residential", year: "2023" },
-  { title: "Healthcare Facility", category: "Healthcare", year: "2022" },
-  { title: "Educational Campus", category: "Education", year: "2022" },
-  { title: "Retail Plaza", category: "Retail", year: "2021" },
+// Describe the existing imagery rather than claiming unverified completed projects.
+const gallery = [
+  { title: "From the ground up", label: "Construction", image: "/hero-bg.webp", alt: "Tower cranes above a building under construction" },
+  { title: "Every detail matters", label: "Site work", image: "/project-2.webp", alt: "Construction worker beside steel reinforcement" },
+  { title: "Working together", label: "Coordination", image: "/about-2.webp", alt: "Construction professionals reviewing work on site" },
 ];
 
 export default function Home() {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 100);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Hero image scale + zoom on scroll
-      gsap.to(".hero-image", {
-        scale: 1.2,
-        ease: "none",
-        scrollTrigger: {
-          trigger: "#hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-        },
-      });
-
-      // Hero text parallax
-      gsap.to(".hero-text", {
-        y: 150,
-        opacity: 0,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: "#hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-        },
-      });
-
-      // Split-screen sections with parallax
-      gsap.utils.toArray<HTMLElement>(".split-section").forEach((section) => {
-        const img = section.querySelector(".split-image") as HTMLElement;
-        const content = section.querySelector(".split-content") as HTMLElement;
-
-        if (img) {
-          // Image zoom + fade in
-          gsap.fromTo(
-            img,
-            { scale: 1.4, opacity: 0, rotationY: 5 },
-            {
-              scale: 1,
-              opacity: 1,
-              rotationY: 0,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: section,
-                start: "top 70%",
-                end: "top 20%",
-                scrub: 1.5,
-              },
-            }
-          );
-
-          // Image parallax
-          gsap.to(img, {
-            y: -50,
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 2,
-            },
-          });
-        }
-
-        if (content) {
-          // Stagger text animations
-          const heading = content.querySelector("h2");
-          const subtitle = content.querySelector("h3");
-          const paragraph = content.querySelector("p");
-
-          gsap.fromTo(
-            [subtitle, heading, paragraph],
-            { y: 80, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              stagger: 0.15,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: section,
-                start: "top 65%",
-                end: "top 25%",
-                scrub: 1,
-              },
-            }
-          );
-        }
-      });
-
-      // Horizontal scroll for projects
-      const projectsContainer = document.getElementById("projects-scroll");
-      if (projectsContainer) {
-        const cards = gsap.utils.toArray<HTMLElement>(".project-card");
-        const scrollWidth = projectsContainer.scrollWidth - window.innerWidth;
-
-        gsap.to(cards, {
-          xPercent: -100 * (cards.length - 1),
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#projects-wrapper",
-            pin: true,
-            scrub: 1,
-            end: () => `+=${scrollWidth}`,
-          },
-        });
-      }
-
-      // Parallax elements
-      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
-        const speed = parseFloat(el.dataset.parallax || "0.2");
-        gsap.to(el, {
-          yPercent: speed * -50,
-          ease: "none",
-          scrollTrigger: {
-            trigger: el,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      });
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <>
-      <AnimatePresence>
-        {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
-      </AnimatePresence>
-
-      <motion.div
-        ref={containerRef}
-        className="bg-white text-zinc-900"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: loading ? 0 : 1 }}
-        transition={{ duration: 0.8 }}
-      >
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
-          {/* Combined glass morphism container */}
-          <div className={`flex items-center justify-between transition-all duration-500 rounded-full ${
-            scrolled 
-              ? 'bg-white/20 backdrop-blur-xl shadow-lg border border-white/30 px-6 py-3 w-full' 
-              : 'w-full'
-          }`}>
-            <Link 
-              href="/" 
-              className={`font-medium tracking-tight text-sm transition-all duration-500 ${
-                scrolled ? 'text-zinc-900' : 'text-white drop-shadow-lg'
-              }`}
-            >
-              Bhagwandas and son&apos;s Constructions
-            </Link>
-            
-            {/* Desktop Navigation - visible only on hero */}
-            <nav className={`hidden md:flex gap-8 text-sm font-medium transition-all duration-700 origin-right ${
-              scrolled ? 'opacity-0 pointer-events-none scale-0 translate-x-32' : 'opacity-100 scale-100 translate-x-0'
-            }`}>
-              <a href="#home" className="text-white hover:text-[#F5A623] transition-colors drop-shadow-lg">HOME</a>
-              <a href="#solutions" className="text-white hover:text-[#F5A623] transition-colors drop-shadow-lg">SOLUTIONS</a>
-              <a href="#process" className="text-white hover:text-[#F5A623] transition-colors drop-shadow-lg">PROCESS</a>
-              <a href="#projects" className="text-white hover:text-[#F5A623] transition-colors drop-shadow-lg">PROJECTS</a>
-              <a href="#about" className="text-white hover:text-[#F5A623] transition-colors drop-shadow-lg">ABOUT US</a>
-              <a href="#contact" className="text-white hover:text-[#F5A623] transition-colors drop-shadow-lg">CONTACT</a>
-            </nav>
-
-            {/* Menu Button */}
-            <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              className={`text-sm font-medium px-6 py-2 border rounded-full transition-all duration-700 ${
-                scrolled 
-                  ? 'opacity-100 scale-100 text-zinc-900 border-zinc-300 hover:bg-white/30' 
-                  : 'md:opacity-0 md:pointer-events-none md:scale-0 text-white border-white/30 hover:bg-white/10 drop-shadow-lg'
-              }`}
-            >
-              {menuOpen ? "Close" : "Menu"}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Full-screen Menu Overlay with Advanced Transitions */}
-      <AnimatePresence>
-        {menuOpen && (
-          <>
-            <motion.div
-              initial={{ scaleY: 0 }}
-              animate={{ scaleY: 1 }}
-              exit={{ scaleY: 0 }}
-              transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-              className="fixed inset-0 z-40 bg-zinc-900 origin-top"
-              style={{ transformOrigin: "top" }}
-            />
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.4, delay: 0.2 }}
-              className="fixed inset-0 z-40 flex items-center justify-center"
-              onClick={() => setMenuOpen(false)}
-            >
-              <nav className="flex flex-col gap-8 text-center">
-                {["Home", "Solutions", "Process", "Projects", "About us", "Contact"].map((item, i) => (
-                  <motion.a
-                    key={item}
-                    href={`#${item.toLowerCase().replace(" ", "-")}`}
-                    className="text-5xl md:text-7xl font-semibold text-white hover:text-[#F5A623] transition-colors relative overflow-hidden group"
-                    initial={{ opacity: 0, x: -50 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 50 }}
-                    transition={{ delay: 0.3 + i * 0.08, duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-                    onClick={() => setMenuOpen(false)}
-                    whileHover={{ x: 20, scale: 1.05 }}
-                  >
-                    <span className="relative z-10">{item}</span>
-                    <motion.div
-                      className="absolute inset-0 bg-[#F5A623] -z-10"
-                      initial={{ scaleX: 0 }}
-                      whileHover={{ scaleX: 1 }}
-                      transition={{ duration: 0.3 }}
-                      style={{ transformOrigin: "left" }}
-                    />
-                  </motion.a>
-                ))}
-              </nav>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
-      {/* Hero Section */}
-      <section className="relative h-screen w-full overflow-hidden" id="hero">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover hero-image"
-        >
-          <source src="/hero-video.mp4" type="video/mp4" />
-        </video>
-        <div className="absolute inset-0 bg-black/30" />
-        <div className="hero-text relative z-10 flex h-full flex-col items-start justify-end px-6 md:px-12 pb-32 max-w-7xl mx-auto">
-          <motion.h1
-            className="text-6xl md:text-8xl lg:text-9xl font-bold text-white leading-[0.9] mb-6"
-            initial={{ y: 100, opacity: 0, scale: 0.9 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1] }}
-          >
-            Experts since 1997
-          </motion.h1>
-          <motion.p
-            className="text-lg md:text-xl text-white/90 max-w-xl"
-            initial={{ y: 60, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 1, delay: 0.3, ease: "easeOut" }}
-          >
-            Bhagwandas and son&apos;s Constructions is a comprehensive construction management team and general contractor.
-          </motion.p>
-        </div>
-        <motion.div
-          className="absolute bottom-16 right-8 md:right-12 text-white text-xs tracking-widest uppercase flex flex-col items-end gap-3"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 1, duration: 1 }}
-        >
-          <span className="font-medium">Scroll to discover</span>
-          <div className="w-px h-16 bg-white/70 animate-pulse" />
-        </motion.div>
-      </section>
-
-      {/* Split Section: Our Story */}
-      <section className="split-section min-h-screen flex items-center py-24 px-6 md:px-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-zinc-50/30 to-white pointer-events-none" />
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center relative z-10">
-          <div className="split-content">
-            <h3 className="text-xs uppercase tracking-[0.25em] text-[#F5A623] mb-4 font-bold">Our story</h3>
-            <h2 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-zinc-900">
-              Quality is not only our standard. It&apos;s also an attitude instilled in our company.
-            </h2>
-            <p className="text-lg text-zinc-700 leading-relaxed">
-              Bhagwandas and son&apos;s began in 1997 as an interior finishing contractor in the region. Since then, we&apos;ve grown to become a full-service Construction Management team and General Contractor. Though we&apos;re considerably larger, our commitment to superior quality is as strong today as ever.
-            </p>
-          </div>
-          <div className="split-image aspect-[4/3] rounded-2xl overflow-hidden relative shadow-2xl">
-            <div className="absolute inset-0 bg-gradient-to-tr from-[#F5A623]/20 to-transparent z-10 pointer-events-none" />
-            <img src="/project-1.jpg" alt="Construction site" className="w-full h-full object-cover" />
-          </div>
-        </div>
-      </section>
-
-      {/* Split Section: Client Commitment */}
-      <section className="split-section min-h-screen flex items-center py-24 px-6 md:px-12 bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-900 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-96 h-96 bg-[#F5A623] rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#F5A623] rounded-full blur-3xl" />
-        </div>
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center relative z-10">
-          <div className="split-image aspect-[4/3] rounded-2xl overflow-hidden order-2 md:order-1 relative shadow-2xl">
-            <div className="absolute inset-0 bg-gradient-to-tl from-[#F5A623]/20 to-transparent z-10 pointer-events-none" />
-            <img src="/about-1.jpg" alt="Construction team" className="w-full h-full object-cover" />
-          </div>
-          <div className="split-content order-1 md:order-2">
-            <h3 className="text-xs uppercase tracking-[0.25em] text-[#F5A623] mb-4 font-bold">Our client commitment</h3>
-            <h2 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-white">
-              Quality construction begins with a quality relationship.
-            </h2>
-            <p className="text-lg text-zinc-300 leading-relaxed">
-              Quality construction is more than materials and craftsmanship. It stems from the quality of the relationship between client and contractor. At Bhagwandas and son&apos;s, we&apos;re mindful of fostering a family-like atmosphere.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Horizontal Scroll Projects */}
-      <section id="projects-wrapper" className="overflow-hidden bg-gradient-to-b from-white via-zinc-50 to-white py-24 relative">
-        <div className="px-6 md:px-12 mb-12">
-          <motion.h3 
-            className="text-xs uppercase tracking-[0.25em] text-[#F5A623] mb-4 font-bold"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            Projects
-          </motion.h3>
-          <motion.h2 
-            className="text-4xl md:text-6xl font-bold text-zinc-900"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
-            Our recent work
-          </motion.h2>
-        </div>
-        <div id="projects-scroll" className="flex gap-6 px-6 md:px-12">
-          {projects.map((project, i) => (
-            <div
-              key={i}
-              className="project-card flex-shrink-0 w-[40vw] md:w-[24vw] aspect-[3/4] rounded-2xl overflow-hidden relative p-8 flex flex-col justify-end"
-            >
-              <motion.img 
-                src={i % 3 === 0 ? "/hero-bg.jpg" : i % 3 === 1 ? "/about-2.jpg" : "/project-2.jpg"} 
-                alt={project.title}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700"
-                whileHover={{ scale: 1.1 }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-              <motion.div 
-                className="relative z-10"
-                initial={{ y: 30, opacity: 0 }}
-                whileInView={{ y: 0, opacity: 1 }}
-                transition={{ delay: i * 0.1, duration: 0.6 }}
-                viewport={{ once: true }}
-              >
-                <p className="text-xs uppercase tracking-widest text-white/80 mb-2">{project.category} • {project.year}</p>
-                <h3 className="text-3xl md:text-4xl font-semibold text-white">{project.title}</h3>
-              </motion.div>
+      <a href="#main-content" className="skip-link">Skip to content</a>
+      <SiteHeader />
+      <ExperienceMotion />
+      <CinematicScroll />
+      <main id="main-content" tabIndex={-1}>
+        <div id="home" className="hero-sequence">
+        <section className="hero" aria-labelledby="hero-title">
+          <HeroVideo />
+          <div className="hero-shade" />
+          <div className="hero-grid" aria-hidden="true" />
+          <div className="hero-crosshair hero-crosshair-one" aria-hidden="true" />
+          <div className="hero-crosshair hero-crosshair-two" aria-hidden="true" />
+          <div className="hero-content page-width">
+            <p className="eyebrow hero-eyebrow"><span className="status-dot" aria-hidden="true" /> Bhagwandas &amp; Sons Construction</p>
+            <h1 id="hero-title"><span className="hero-line"><span>Experts</span></span><span className="hero-line"><span>since <em>1997.</em></span></span></h1>
+            <div className="hero-bottom">
+              <div>
+                <p className="hero-description">Construction management, general contracting and a commitment to doing things well.</p>
+                <a className="button button-primary" href="#contact">Discuss your project <span aria-hidden="true">↗</span></a>
+              </div>
+              <div className="hero-signature" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none"><circle cx="90" cy="90" r="76" /><circle cx="90" cy="90" r="60" strokeDasharray="2 8" /><path d="M90 0v180M0 90h180M47 127V68l43-25 43 25v59H47Z" /><path d="m47 68 43 24 43-24M90 92v35M67 80v47M113 80v47" /></svg><span>Precision.<br />Purpose.<br />Progress.</span></div>
+              <a className="scroll-link" href="#solutions">Scroll to explore <span aria-hidden="true">↓</span></a>
             </div>
-          ))}
+          </div>
+        </section>
         </div>
-      </section>
 
-      {/* Vision Section */}
-      <section className="split-section min-h-screen flex items-center py-24 px-6 md:px-12 bg-gradient-to-br from-[#F5A623] to-amber-600 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute -top-20 -right-20 w-96 h-96 bg-white rounded-full blur-3xl" />
-          <div className="absolute -bottom-20 -left-20 w-96 h-96 bg-white rounded-full blur-3xl" />
-        </div>
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center relative z-10">
-          <div className="split-content">
-            <h3 className="text-xs uppercase tracking-[0.25em] text-white/90 mb-4 font-bold">Our vision</h3>
-            <h2 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-white">
-              We go beyond the expected to find the best possible solution.
-            </h2>
-            <p className="text-lg text-white/90 leading-relaxed">
-              We combine expertise, creativity, and attention to every detail—our ingredients for over two decades of success.
-            </p>
-          </div>
-          <div className="split-image aspect-[4/3] rounded-2xl overflow-hidden relative shadow-2xl">
-            <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent z-10 pointer-events-none" />
-            <img src="/about-2.jpg" alt="Our team" className="w-full h-full object-cover" />
-          </div>
-        </div>
-      </section>
+        <PrinciplesMarquee />
 
-      {/* Footer / Contact */}
-      <footer id="contact" className="bg-zinc-900 text-white py-24 px-6 md:px-12">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-5xl md:text-7xl font-semibold mb-8">Let&apos;s build together</h2>
-          <p className="text-xl text-zinc-400 mb-12">Ready to start your next project?</p>
-          <a
-            href="mailto:contact@bhagwandasconstructions.com"
-            className="inline-block text-lg font-medium border-b-2 border-white pb-1 hover:border-zinc-400 transition-colors"
-          >
-            contact@bhagwandasconstructions.com
-          </a>
-          <div className="mt-16 pt-8 border-t border-zinc-800 flex flex-col md:flex-row justify-between gap-4 text-sm text-zinc-500">
-            <p>© {new Date().getFullYear()} Bhagwandas and son&apos;s Constructions</p>
-            <p>Experts since 1997</p>
+        <section id="solutions" className="section section-light" aria-labelledby="solutions-title">
+          <div className="page-width">
+            <div className="split-layout">
+              <div>
+                <p className="eyebrow" data-reveal><span className="section-index">01 /</span> Our story &amp; solutions</p>
+                <h2 id="solutions-title" data-reveal>Quality is our standard.<br /><span className="text-muted">In everything we build.</span></h2>
+                <p className="section-copy" data-reveal>Bhagwandas &amp; Sons began in 1997 with interior finishing. Today, our work brings together general contracting and construction management, with the same care for craftsmanship and detail.</p>
+              </div>
+              <div className="section-image story-image" data-reveal="image">
+                <Image src="/project-1.webp" alt="A building taking shape on a construction site" fill sizes="(max-width: 767px) 100vw, 50vw" data-parallax />
+                <span className="image-caption">A vision. Taking shape.</span>
+              </div>
+            </div>
+            <div className="service-grid">
+              {services.map((service) => (
+                <article className="service-card" key={service.number} data-reveal="card">
+                  <span className="service-number">{service.number}</span>
+                  <span className="service-arrow" aria-hidden="true">↗</span>
+                  <h3>{service.title}</h3>
+                  <p>{service.description}</p>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
+        </section>
+
+        <CinematicProcess />
+
+        <section id="projects" className="section section-light" aria-labelledby="projects-title">
+          <div className="page-width">
+            <div className="section-heading">
+              <div><p className="eyebrow" data-reveal><span className="section-index">03 /</span> Construction in focus</p><h2 id="projects-title" data-reveal>The work behind<br /><span className="text-muted">every building.</span></h2></div>
+              <p className="section-copy" data-reveal>Explore construction, site coordination and the details that bring a building together.</p>
+            </div>
+            <div className="project-grid cinematic-gallery">
+              {gallery.map((item, index) => (
+                <div className="project-scene" key={item.title}>
+                <div className="project-marker" aria-hidden="true" />
+                <figure className="project-card" data-project-scene>
+                  <div className="project-surface">
+                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 899px) 100vw, 95vw" />
+                  <div className="project-shade" />
+                  <span className="project-frame-number" aria-hidden="true">0{index + 1}<span> / 03</span></span>
+                  <figcaption><p className="eyebrow">{item.label}</p><h3>{item.title}</h3><span className="project-caption-line" aria-hidden="true" /></figcaption>
+                  </div>
+                </figure>
+                </div>
+              ))}
+            </div>
+            <a className="text-link" href="#contact">Have something in mind? Let&apos;s talk about it <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+
+        <section id="about-us" className="section section-cream" aria-labelledby="about-title">
+          <div className="page-width split-layout">
+            <div>
+              <p className="eyebrow" data-reveal><span className="section-index">04 /</span> Who we are</p>
+              <h2 id="about-title" data-reveal>Built on experience.<br /><span className="text-muted">Focused on people.</span></h2>
+              <p className="section-copy" data-reveal>At Bhagwandas &amp; Sons Construction, we believe a successful project depends on the relationship behind it. From the first conversation to the finishing details, our focus is on thoughtful work and clear communication.</p>
+              <div className="values-grid">
+                <div data-reveal="card"><h3>Quality</h3><p>Careful material selection and attention to detail.</p></div>
+                <div data-reveal="card"><h3>Safety</h3><p>Care for the people and work on site.</p></div>
+                <div data-reveal="card"><h3>Integrity</h3><p>Open conversations about scope and expectations.</p></div>
+                <div data-reveal="card"><h3>Commitment</h3><p>A practical, considered approach to every stage.</p></div>
+              </div>
+              <a className="text-link" href="#contact">Get to know us <span aria-hidden="true">↗</span></a>
+            </div>
+            <div className="section-image about-image" data-reveal="image">
+              <Image src="/about-2.webp" alt="Two construction professionals working together on site" fill sizes="(max-width: 767px) 100vw, 50vw" data-parallax />
+              <div className="experience-note"><span>Since</span><strong>1997</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="vision-section" aria-labelledby="vision-title">
+          <div className="vision-orbit" aria-hidden="true" /><div className="page-width"><p className="eyebrow" data-reveal>Always looking ahead</p><h2 id="vision-title">Go beyond<br /><span className="vision-outline">the expected.<span className="vision-fill" aria-hidden="true">the expected.</span></span></h2><a href="#contact" className="button button-dark">Let&apos;s get started <span aria-hidden="true">↗</span></a></div>
+        </section>
+
+        <section id="contact" className="section section-dark" aria-labelledby="contact-title">
+          <div className="page-width contact-layout">
+            <div>
+              <p className="eyebrow" data-reveal><span className="section-index">05 /</span> Start a conversation</p>
+              <h2 id="contact-title" data-reveal>Let&apos;s build<br /><span className="text-accent">tomorrow.</span></h2>
+              <p className="section-copy" data-reveal>Tell us what you have in mind. Share your project details and we can discuss the next steps.</p>
+              <a className="contact-email" href="mailto:krishdodiya0212@gmail.com">krishdodiya0212@gmail.com <span aria-hidden="true">↗</span></a>
+            </div>
+            <ContactForm />
+          </div>
+        </section>
+      </main>
+      <footer className="footer">
+        <div className="page-width footer-inner"><p>© <CopyrightYear /> Bhagwandas &amp; Sons Construction</p><a href="#home">Back to top <span aria-hidden="true">↑</span></a></div>
       </footer>
-      </motion.div>
     </>
   );
 }
