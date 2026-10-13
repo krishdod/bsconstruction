@@ -43,9 +43,11 @@
 .wordmark { display: flex; align-items: center; gap: 3px; font-size: 34px; font-weight: 450; letter-spacing: -.07em; }
 .wordmark > span:first-child { color: var(--amber); font-weight: 250; }
 .wordmarkCaption { margin-left: 20px; padding-left: 20px; border-left: 1px solid #ffffff25; font-family: var(--font-geist-mono), monospace; font-size: 8px; line-height: 1.8; letter-spacing: .07em; text-transform: uppercase; color: #aaa; }
-.close { display: flex; align-items: center; gap: 26px; background: transparent; border: 1px solid #ecc68150; border-radius: 99px; padding: 5px 7px 5px 22px; min-height: 52px; color: #f0f0ed; font-family: var(--font-geist-mono), monospace; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
-.close > span { display: grid; place-items: center; border: 1px solid #ecc68130; width: 38px; height: 38px; border-radius: 50%; font-size: 26px; color: var(--amber); font-family: Arial, sans-serif; font-weight: 200; transition: transform .3s; }
-.close:hover > span { transform: rotate(90deg); }
+.close { display: flex; align-items: center; gap: 26px; background: transparent; border: 1px solid #ecc68150; border-radius: 99px; padding: 5px 7px 5px 22px; min-height: 52px; color: #f0f0ed; font-family: var(--font-geist-mono), monospace; font-size: 10px; line-height: 1; text-transform: uppercase; letter-spacing: .1em; }
+.closeLabel { display: block; line-height: 1; }
+.closeIcon { display: grid; place-items: center; flex: none; border: 1px solid #ecc68130; width: 38px; height: 38px; border-radius: 50%; color: var(--amber); transition: transform .3s; }
+.closeIcon svg { display: block; width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.close:hover .closeIcon { transform: rotate(90deg); }
 .dialogBody { display: grid; grid-template-columns: .75fr 1.25fr; gap: 10%; padding-block: clamp(28px, 6vh, 70px) 34px; max-width: 1200px; margin-inline: auto; }
 .menuAside { display: flex; flex-direction: column; align-items: flex-start; padding-top: 12px; }
 .asideLabel, .asideFoot { font-family: var(--font-geist-mono), monospace; text-transform: uppercase; letter-spacing: .13em; font-size: 8px; color: #b5a58a; }
@@ -95,7 +97,7 @@
   .wordmark { font-size: 30px; }
   .wordmarkCaption { display: none; }
   .close { padding-left: 15px; gap: 15px; min-height: 48px; }
-  .close > span { height: 34px; width: 34px; }
+  .closeIcon { height: 34px; width: 34px; }
   .dialogBody { grid-template-columns: minmax(0, 1fr); padding-block: 18px 24px; gap: 0; }
   .menuAside { display: none; }
   .menuNav a { min-height: 70px; gap: 18px; }
@@ -132,5 +134,5 @@
   .dialogBottom > span:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .expanded, .trigger, .surveyRail, .triggerIcon i, .close > span, .menuNav a, .menuNav a::before, .linkLabel, .linkArrow { transition: none; }
+  .expanded, .trigger, .surveyRail, .triggerIcon i, .closeIcon, .menuNav a, .menuNav a::before, .linkLabel, .linkArrow { transition: none; }
 }

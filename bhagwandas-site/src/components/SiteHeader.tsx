@@ -300,7 +300,10 @@ export default function SiteHeader() {
         <div className={styles.dialogGrid} aria-hidden="true" />
         <div className={styles.dialogTop}>
           <span className={styles.wordmark}>B<span>+</span>S<span className={styles.wordmarkCaption}>Bhagwandas &amp; Sons<br />Construction</span></span>
-          <button type="button" className={styles.close} onClick={() => { navigationRequestRef.current += 1; void closeMenu(); }} autoFocus>Close <span aria-hidden="true">×</span></button>
+          <button type="button" className={styles.close} onClick={() => { navigationRequestRef.current += 1; void closeMenu(); }} autoFocus>
+            <span className={styles.closeLabel}>Close</span>
+            <span className={styles.closeIcon} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" /></svg></span>
+          </button>
         </div>
         <div className={styles.dialogBody}>
           <aside className={styles.menuAside} aria-hidden="true">
