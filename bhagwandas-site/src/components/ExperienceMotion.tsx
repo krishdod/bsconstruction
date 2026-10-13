@@ -62,7 +62,8 @@ export default function ExperienceMotion() {
     skipRef.current = () => finishIntro();
 
     const introContext = gsap.context(() => {
-      if (reducedMotion.matches || (window.location.hash && window.location.hash !== "#home")) {
+      // Do not cover already-readable content when hydration arrives on a slow connection.
+      if (reducedMotion.matches || performance.now() > 1800 || (window.location.hash && window.location.hash !== "#home")) {
         finishIntro(true);
         return;
       }
@@ -190,6 +191,9 @@ export default function ExperienceMotion() {
       };
       const moveCursor = (event: PointerEvent) => {
         if (event.pointerType === "touch") return;
+        const target = event.target;
+        cursor.dataset.interactive = String(target instanceof Element && Boolean(target.closest("a,button,[role=button],.project-card")));
+        cursor.dataset.input = String(target instanceof Element && Boolean(target.closest("input,select,textarea")));
         pointerX = event.clientX;
         pointerY = event.clientY;
         if (!cursorFrame) cursorFrame = requestAnimationFrame(updateCursor);

@@ -1,0 +1,141 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { randomUUID } from "node:crypto";
+import { createContactHandler, type ContactEnvironment } from "../functions/api/contact";
+import { contactEmail, contactMailto, contactRequestSchema } from "../src/lib/contactSchema";
+
+const validValues = {
+  name: "  Asha Patel  ", email: "asha@example.com", projectType: "General construction",
+  location: "Ahmedabad", message: "We would like to discuss our building plans.", website: "",
+};
+const configured: ContactEnvironment = { RESEND_API_KEY: "test-key-not-a-real-secret", CONTACT_FROM_EMAIL: "Bhagwandas & Sons <hello@example.com>" };
+const neverFetch: typeof fetch = async () => { assert.fail("This test must not make an external request."); };
+
+function request(payload: unknown = { ...validValues, submissionId: randomUUID() }, headers: Record<string, string> = {}) {
+  return new Request("https://construction.pages.dev/api/contact", {
+    method: "POST", headers: { Origin: "https://construction.pages.dev", "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.1", ...headers },
+    body: JSON.stringify(payload),
+  });
+}
+
+test("shared validation trims text and rejects header controls, invalid emails and unknown destinations", () => {
+  const parsed = contactRequestSchema.parse({ ...validValues, submissionId: randomUUID() });
+  assert.equal(parsed.name, "Asha Patel");
+  for (const invalid of [{ name: "Asha\r\nBcc: victim@example.com" }, { email: "not-an-email" }, { to: "attacker@example.com" }, { projectType: "Injected subject" }, { message: "too short" }]) {
+    assert.equal(contactRequestSchema.safeParse({ ...validValues, submissionId: randomUUID(), ...invalid }).success, false);
+  }
+});
+
+test("unconfigured integration returns503 and never pretends an enquiry was sent", async () => {
+  const response = await createContactHandler({ fetcher: neverFetch })({ request: request(), env: {} });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { ok: false, code: "CONTACT_UNAVAILABLE" });
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+});
+
+test("malformed provider configuration cannot be used as an email header", async () => {
+  const response = await createContactHandler({ fetcher: neverFetch })({ request: request(), env: { ...configured, CONTACT_FROM_EMAIL: "hello@example.com\r\nBcc: attacker@example.com" } });
+  assert.equal(response.status, 503);
+});
+
+test("foreign-origin submissions and unsupported methods are rejected before sending", async () => {
+  const handler = createContactHandler({ fetcher: neverFetch });
+  assert.equal((await handler({ request: request(undefined, { Origin: "https://unrelated.example" }), env: configured })).status, 403);
+  const response = await handler({ request: new Request("https://construction.pages.dev/api/contact"), env: configured });
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get("Allow"), "POST");
+});
+
+test("non-JSON and malformed JSON cannot reach the provider", async () => {
+  const handler = createContactHandler({ fetcher: neverFetch });
+  assert.equal((await handler({ request: request(undefined, { "Content-Type": "text/plain" }), env: configured })).status, 415);
+  const malformed = new Request("https://construction.pages.dev/api/contact", { method: "POST", headers: { Origin: "https://construction.pages.dev", "Content-Type": "application/json" }, body: "{" });
+  const response = await handler({ request: malformed, env: configured });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).code, "INVALID_JSON");
+});
+
+test("body limit checks both declared length and actual streamed bytes", async () => {
+  const handler = createContactHandler({ fetcher: neverFetch });
+  assert.equal((await handler({ request: request(undefined, { "Content-Length": "13000" }), env: configured })).status, 413);
+  const response = await handler({ request: request({ ...validValues, message: "x".repeat(13000), submissionId: randomUUID() }, { "Content-Length": "1" }), env: configured });
+  assert.equal(response.status, 413);
+});
+
+test("field validation returns useful errors without calling the provider", async () => {
+  const response = await createContactHandler({ fetcher: neverFetch })({ request: request({ ...validValues, email: "wrong", submissionId: randomUUID() }), env: configured });
+  assert.equal(response.status, 400);
+  const result = await response.json();
+  assert.equal(result.code, "VALIDATION_ERROR");
+  assert.ok(result.fieldErrors.email.length > 0);
+});
+
+test("filled honeypot is rejected without a success response or provider call", async () => {
+  const response = await createContactHandler({ fetcher: neverFetch })({ request: request({ ...validValues, website: "https://spam.example", submissionId: randomUUID() }), env: configured });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { ok: false, code: "INVALID_SUBMISSION" });
+});
+
+test("successful provider acceptance uses configured sender, fixed recipient, validated reply-to and idempotency", async () => {
+  const submissionId = randomUUID();
+  const mockFetch: typeof fetch = async (input, options) => {
+    assert.equal(input, "https://api.resend.com/emails");
+    const headers = new Headers(options?.headers);
+    assert.equal(headers.get("Authorization"), "Bearer test-key-not-a-real-secret");
+    assert.equal(headers.get("Idempotency-Key"), `contact/${submissionId}`);
+    const email = JSON.parse(String(options?.body));
+    assert.equal(email.from, configured.CONTACT_FROM_EMAIL);
+    assert.deepEqual(email.to, [contactEmail]);
+    assert.equal(email.reply_to, "asha@example.com");
+    assert.equal(email.subject, "Website enquiry: General construction");
+    assert.match(email.text, /Name: Asha Patel/);
+    assert.equal(email.html, undefined);
+    return Response.json({ id: "mock-email-id" });
+  };
+  const response = await createContactHandler({ fetcher: mockFetch })({ request: request({ ...validValues, submissionId }), env: configured });
+  assert.equal(response.status, 202);
+  assert.deepEqual(await response.json(), { ok: true });
+});
+
+test("only server configuration can change the recipient", async () => {
+  const handler = createContactHandler({ fetcher: async (_input, options) => {
+    assert.deepEqual(JSON.parse(String(options?.body)).to, ["office@example.com"]);
+    return Response.json({ id: "mock-email-id" });
+  } });
+  const response = await handler({ request: request(), env: { ...configured, CONTACT_TO_EMAIL: "office@example.com" } });
+  assert.equal(response.status, 202);
+});
+
+test("upstream rejection, malformed acknowledgement and network failure never become success", async () => {
+  const mocks: Array<typeof fetch> = [
+    async () => Response.json({ message: "private-provider-detail" }, { status: 422 }),
+    async () => Response.json({ message: "missing id" }),
+    async () => { throw new Error("private-network-detail"); },
+  ];
+  for (const fetcher of mocks) {
+    const response = await createContactHandler({ fetcher })({ request: request(), env: configured });
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { ok: false, code: "DELIVERY_UNAVAILABLE" });
+  }
+});
+
+test("rate guard limits each IP and resets after its window", async () => {
+  let time = 1000;
+  let sends = 0;
+  const handler = createContactHandler({ now: () => time, fetcher: async () => { sends += 1; return Response.json({ id: "mock-email-id" }); } });
+  for (let index = 0; index < 5; index += 1) assert.equal((await handler({ request: request(), env: configured })).status, 202);
+  const limited = await handler({ request: request(), env: configured });
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get("Retry-After"), "600");
+  assert.equal(sends, 5);
+  time += 600001;
+  assert.equal((await handler({ request: request(), env: configured })).status, 202);
+});
+
+test("email draft fallback is addressed to the business and preserves the enquiry", () => {
+  const href = contactMailto({ ...validValues, projectType: "General construction" });
+  assert.equal(href.startsWith(`mailto:${contactEmail}?`), true);
+  const params = new URLSearchParams(href.split("?")[1]);
+  assert.equal(params.get("subject"), "Project enquiry: General construction");
+  assert.match(params.get("body") ?? "", /We would like to discuss our building plans\./);
+});

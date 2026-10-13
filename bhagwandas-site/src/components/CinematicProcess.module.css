@@ -54,6 +54,16 @@
 .details > li { display: flex; align-items: center; gap: 7px; color: #a1a2a6; font: 9px/1.8 var(--font-geist-mono), monospace; letter-spacing: .035em; text-transform: uppercase; }
 .details > li > span { color: #ecc681; font-size: 11px; }
 .mobileImage { display: none; position: relative; }
+.mobileImageShade { position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, #10111370, transparent 30%), linear-gradient(90deg, transparent 45%, #10111350), linear-gradient(0deg, #10111365, transparent 50%); pointer-events: none; }
+.mobileImageHeading { position: absolute; z-index: 3; top: 15px; inset-inline: 18px; display: flex; justify-content: space-between; gap: 12px; color: #ecc681; font: 6px/1.5 var(--font-geist-mono), monospace; letter-spacing: .1em; text-transform: uppercase; pointer-events: none; }
+.mobileDrafting { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mobileDrafting path { vector-effect: non-scaling-stroke; }
+.mobileDrawingGuides { stroke: #ecc68165; stroke-width: .65; }
+.mobileDrawingLines { stroke: #ecc681e6; stroke-width: 1; stroke-linejoin: round; }
+.mobileDrawingLines path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.mobileScan { position: absolute; z-index: 4; inset-block: 26px 14px; left: 0; width: 1px; opacity: 0; background: linear-gradient(transparent, #ecc681, transparent); box-shadow: 0 0 12px #ecc68130; pointer-events: none; }
+.mobileMeter { position: absolute; z-index: 3; inset: auto 0 0; height: 2px; background: #ecc68122; pointer-events: none; }
+.mobileMeter b { display: block; width: 100%; height: 100%; background: #ecc681; transform-origin: left; }
 .endnote { display: flex; justify-content: center; gap: clamp(30px, 6vw, 100px); margin-top: 70px; padding: 27px 24px; border-top: 1px solid #ffffff10; color: #77797e; font: 8px/1.4 var(--font-geist-mono), monospace; letter-spacing: .1em; text-transform: uppercase; }
 
 @media (max-width: 1199px) and (min-width: 1100px) {
@@ -66,7 +76,7 @@
   .chapterLabel { font-size: 9px; }
 }
 
-@media (max-width: 1099px), (max-height: 699px), (prefers-reduced-motion: reduce) {
+@media (max-width: 1099px), (max-height: 699px), (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .heading { display: block; margin-bottom: 45px; }
   .title { max-width: 650px; font-size: clamp(48px, 7.6vw, 65px); }
   .introduction { max-width: 470px; margin-top: 30px; padding-left: 18px; font-size: 13px; }
@@ -74,7 +84,7 @@
   .visual { display: none; }
   .chapter { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 3vw, 35px); min-height: 0; padding-block: 40px; }
   .chapter:first-child { padding-top: 0; }
-  .mobileImage { display: block; position: relative; width: 100%; aspect-ratio: 4/3; border: 1px solid #ecc68130; overflow: hidden; border-radius: 2px; }
+  .mobileImage { display: block; position: relative; isolation: isolate; width: 100%; aspect-ratio: 4/3; border: 1px solid #ecc68145; overflow: hidden; border-radius: 2px; }
   .mobileImage img { object-fit: cover; filter: saturate(.45) brightness(.8); }
   .chapterTop { gap: 18px; margin-bottom: 25px; }
   .chapterNumber { font-size: 64px; }

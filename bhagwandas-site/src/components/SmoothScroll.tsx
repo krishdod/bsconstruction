@@ -218,6 +218,10 @@ export default function SmoothScroll({ children }: PropsWithChildren) {
     const handleMotionChange = () => {
       if (reducedMotion.matches) finishActiveNavigation?.();
     };
+    const cancelForScrollKey = (event: KeyboardEvent) => {
+      if (event.target instanceof Element && event.target.closest("input,textarea,select,[contenteditable=true]")) return;
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) cancelNavigation();
+    };
 
     updateScrolling();
     smoothPreference.addEventListener("change", updateScrolling);
@@ -229,7 +233,7 @@ export default function SmoothScroll({ children }: PropsWithChildren) {
     window.addEventListener("wheel", cancelNavigation, { passive: true });
     window.addEventListener("touchstart", cancelNavigation, { passive: true });
     window.addEventListener("pointerdown", cancelNavigation, { passive: true });
-    window.addEventListener("keydown", cancelNavigation);
+    window.addEventListener("keydown", cancelForScrollKey);
     if (window.location.hash) void navigate(window.location.hash, { history: false, initial: true });
 
     return () => {
@@ -250,7 +254,7 @@ export default function SmoothScroll({ children }: PropsWithChildren) {
       window.removeEventListener("wheel", cancelNavigation);
       window.removeEventListener("touchstart", cancelNavigation);
       window.removeEventListener("pointerdown", cancelNavigation);
-      window.removeEventListener("keydown", cancelNavigation);
+      window.removeEventListener("keydown", cancelForScrollKey);
       lenis?.destroy();
     };
   }, []);

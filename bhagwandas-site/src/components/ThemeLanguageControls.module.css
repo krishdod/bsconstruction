@@ -1,0 +1,11 @@
+.controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.controls button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; border: 1px solid var(--border-subtle, #ffffff30); border-radius: 99px; background: var(--surface-raised, #17181b); color: var(--text-primary, #f0f0ed); font: 10px/1 var(--font-geist-mono), monospace; cursor: pointer; transition: background .2s, border-color .2s; }
+.controls button:hover { border-color: var(--accent, #ecc681); }
+.iconButton { width: 44px; flex: none; padding: 10px; }
+.iconButton svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.languageButton { gap: 10px; padding: 0 13px; }
+.languageButton > span:not(.divider) { color: var(--text-secondary, #a1a2a6); }
+.languageButton > span[data-active="true"] { color: var(--text-primary, #f0f0ed); }
+.languageButton > span[lang="hi"] { font: 13px/1.4 "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif; }
+.divider { width: 1px; height: 15px; background: var(--border-subtle, #ffffff30); }
+@media (prefers-reduced-motion: reduce) { .controls button { transition: none; } }

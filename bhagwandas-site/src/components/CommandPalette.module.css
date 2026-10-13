@@ -1,0 +1,33 @@
+.dialog { position: fixed; inset: max(88px, calc(env(safe-area-inset-top, 0px) + 32px)) 0 auto; width: min(620px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - max(112px, env(safe-area-inset-top, 0px) + 56px) - env(safe-area-inset-bottom, 0px)); margin-inline: auto; padding: 0; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--surface-raised); color: var(--text-primary); box-shadow: 0 24px 100px #0006; overflow: hidden; }
+.dialog::backdrop { background: #080a0cb8; }
+.dialog[open] { animation: palette-in .2s cubic-bezier(.16, 1, .3, 1) both; }
+.command { display: flex; flex-direction: column; max-height: inherit; }
+.top { display: flex; align-items: center; gap: 12px; flex: none; min-height: 76px; padding: 12px 16px 12px 24px; border-bottom: 1px solid var(--border-subtle); }
+.searchIcon { width: 19px; height: 19px; flex: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; }
+.top :global([cmdk-input]) { flex: 1; width: 0; min-width: 0; min-height: 44px; background: transparent; border: 0; color: var(--text-primary); font: 16px/1.5 var(--font-geist-sans), sans-serif; outline: none; }
+.top :global([cmdk-input])::placeholder { color: var(--text-secondary); }
+.close { display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 9px; border: 1px solid var(--border-subtle); border-radius: 50%; background: transparent; color: var(--text-secondary); }
+.close svg { display: block; width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 10px; }
+.list :global([cmdk-group-heading]) { padding: 16px 14px 8px; color: var(--text-secondary); font: 9px/1.5 var(--font-geist-mono), monospace; text-transform: uppercase; letter-spacing: .1em; }
+.list :global([cmdk-item]) { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 11px 14px; border: 1px solid transparent; border-radius: 6px; font: 15px/1.5 var(--font-geist-sans), sans-serif; color: var(--text-primary); cursor: pointer; }
+.list :global([cmdk-item][data-selected="true"]) { border-color: var(--border-subtle); background: color-mix(in srgb, var(--accent) 12%, var(--surface-raised)); color: var(--accent); }
+.number, .preferenceIcon { width: 20px; flex: none; color: var(--text-secondary); font: 10px/1.4 var(--font-geist-mono), monospace; }
+.preferenceIcon { font-size: 15px; }
+.arrow { margin-left: auto; color: var(--text-secondary); }
+.current { margin-left: auto; color: var(--text-secondary); font: 9px/1.4 var(--font-geist-mono), monospace; }
+.empty { padding: 40px 16px; color: var(--text-secondary); text-align: center; font-size: 14px; }
+.footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex: none; padding: 12px 22px; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); font: 9px/1.5 var(--font-geist-mono), monospace; }
+.footer kbd { border: 1px solid var(--border-subtle); border-radius: 3px; padding: 2px 5px; font: inherit; }
+.dialog[lang="hi"] :global([cmdk-item]), .dialog[lang="hi"] :global([cmdk-group-heading]), .dialog[lang="hi"] .footer { font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif; letter-spacing: 0; }
+@keyframes palette-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 599px) {
+  .dialog { inset-block-start: max(24px, calc(env(safe-area-inset-top, 0px) + 12px)); max-height: calc(100dvh - max(48px, env(safe-area-inset-top, 0px) + 36px) - env(safe-area-inset-bottom, 0px)); border-radius: 10px; }
+  .top { gap: 10px; min-height: 68px; padding: 10px 10px 10px 16px; }
+  .top :global([cmdk-input]) { font-size: 16px; }
+  .list { padding: 6px; }
+  .list :global([cmdk-item]) { gap: 12px; padding-inline: 12px; }
+  .footer { padding-inline: 16px; font-size: 8px; }
+}
+@media (max-height: 600px) and (min-width: 600px) { .dialog { inset-block-start: 16px; max-height: calc(100dvh - 32px); } .top { min-height: 64px; } }
+@media (prefers-reduced-motion: reduce) { .dialog[open] { animation: none; } }

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { imageSource } from "@/lib/imagery";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const videoPreference = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
@@ -77,7 +78,7 @@ export default function HeroVideo() {
     <>
       <div className="hero-media" aria-hidden="true">
         <div className="hero-camera">
-          <Image src="/hero-bg.webp" alt="" fill sizes="100vw" priority className="hero-poster" />
+          <Image src={imageSource("/hero-bg.webp")} placeholder="blur" alt="" fill sizes="100vw" preload className="hero-poster" />
           {allowVideo && (
             <video
               ref={attachVideo}

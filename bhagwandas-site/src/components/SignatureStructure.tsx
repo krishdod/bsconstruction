@@ -32,14 +32,14 @@ export default function SignatureStructure() {
 
     const motion = gsap.matchMedia(section);
     motion.add({
-      desktop: "(min-width: 1100px) and (min-height: 700px)",
+      desktop: "(min-width: 1100px) and (min-height: 700px) and (hover: hover) and (pointer: fine)",
       animate: "(prefers-reduced-motion: no-preference)",
     }, (context) => {
       if (!context.conditions?.animate) return;
       const desktop = context.conditions.desktop;
       const drawing = section.querySelector<HTMLElement>("[data-signature-drawing]");
       const assembly = gsap.timeline({
-        defaults: { ease: "power2.out" },
+        defaults: { ease: desktop ? "power2.out" : "none" },
         scrollTrigger: desktop ? {
           trigger: section,
           start: "top 85%",
@@ -49,18 +49,26 @@ export default function SignatureStructure() {
         } : {
           trigger: drawing ?? section,
           start: "top 85%",
-          once: true,
+          end: "bottom 55%",
+          scrub: 0.3,
+          invalidateOnRefresh: true,
         },
       });
 
       assembly
-        .fromTo("[data-signature-part='foundation']", { y: desktop ? 65 : 22, opacity: 0.35 }, { y: 0, opacity: 1, duration: desktop ? 1 : 0.55 }, 0)
-        .fromTo("[data-signature-part='frame']", { y: desktop ? -85 : -28, x: desktop ? -25 : -10, opacity: 0.25 }, { y: 0, x: 0, opacity: 1, duration: desktop ? 1.2 : 0.65 }, desktop ? 0.12 : 0.06)
-        .fromTo("[data-signature-part='floor-one']", { y: desktop ? 20 : 8, x: desktop ? -110 : -25, opacity: 0.2 }, { y: 0, x: 0, opacity: 1, duration: desktop ? 1.1 : 0.6 }, desktop ? 0.22 : 0.12)
-        .fromTo("[data-signature-part='floor-two']", { y: desktop ? -45 : -14, x: desktop ? 100 : 25, opacity: 0.2 }, { y: 0, x: 0, opacity: 1, duration: desktop ? 1.1 : 0.6 }, desktop ? 0.36 : 0.18)
-        .fromTo("[data-signature-part='roof']", { y: desktop ? -155 : -40, opacity: 0.25 }, { y: 0, opacity: 1, duration: desktop ? 1.2 : 0.65 }, desktop ? 0.5 : 0.24)
-        .fromTo("[data-signature-part='detail']", { y: desktop ? -30 : -10, opacity: 0.2 }, { y: 0, opacity: 1, duration: desktop ? 0.8 : 0.45 }, desktop ? 0.8 : 0.35)
-        .fromTo("[data-signature-orbit]", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: desktop ? 1.8 : 0.9, ease: "none" }, 0);
+        .fromTo("[data-signature-part='foundation']", { y: desktop ? 65 : 40, opacity: 0.3 }, { y: 0, opacity: 1, duration: desktop ? 1 : 0.65 }, 0)
+        .fromTo("[data-signature-part='frame']", { y: desktop ? -85 : -60, x: desktop ? -25 : -20, opacity: 0.2 }, { y: 0, x: 0, opacity: 1, duration: desktop ? 1.2 : 0.8 }, desktop ? 0.12 : 0.32)
+        .fromTo("[data-signature-part='floor-one']", { y: desktop ? 20 : 25, x: desktop ? -110 : -90, opacity: 0.15 }, { y: 0, x: 0, opacity: 1, duration: desktop ? 1.1 : 0.7 }, desktop ? 0.22 : 0.62)
+        .fromTo("[data-signature-part='floor-two']", { y: desktop ? -45 : -32, x: desktop ? 100 : 85, opacity: 0.15 }, { y: 0, x: 0, opacity: 1, duration: desktop ? 1.1 : 0.7 }, desktop ? 0.36 : 0.88)
+        .fromTo("[data-signature-part='roof']", { y: desktop ? -155 : -72, opacity: 0.2 }, { y: 0, opacity: 1, duration: desktop ? 1.2 : 0.75 }, desktop ? 0.5 : 1.12)
+        .fromTo("[data-signature-part='detail']", { y: desktop ? -30 : -28, opacity: 0.15 }, { y: 0, opacity: 1, duration: desktop ? 0.8 : 0.5 }, desktop ? 0.8 : 1.48)
+        .fromTo("[data-signature-orbit]", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: desktop ? 1.8 : 1.98, ease: "none" }, 0);
+
+      if (!desktop) {
+        section.querySelectorAll<HTMLElement>("[data-signature-stage]").forEach((stage, index) => {
+          assembly.fromTo(stage, { scaleX: 0 }, { scaleX: 1, duration: 0.66, ease: "none", transformOrigin: "left" }, index * 0.66);
+        });
+      }
     });
 
     return () => motion.revert();
@@ -80,6 +88,11 @@ export default function SignatureStructure() {
 
         <figure className={styles.drawing} id={drawingId} data-signature-drawing>
           <div className={styles.drawingHeading}><span>B+S / Architectural study</span><span>Form. Framework. Finish.</span></div>
+          <div className={styles.assemblyGuide} aria-hidden="true">
+            {["Foundation", "Framework", "Finish"].map((stage, index) => (
+              <div className={styles.assemblyStage} key={stage}><span>0{index + 1} / {stage}</span><i><b data-signature-stage /></i></div>
+            ))}
+          </div>
           <svg className={styles.svg} viewBox="0 0 660 680" role="img" aria-labelledby={`${signatureId}-title ${signatureId}-svg-description`}>
             <title id={`${signatureId}-title`}>The parts of a building, considered together</title>
             <desc id={`${signatureId}-svg-description`}>An isometric architectural illustration of a foundation, structural frame, floor plates and finishing details.</desc>

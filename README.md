@@ -1,8 +1,36 @@
 # Bhagwandas & Sons Construction
 
-The current website is the Next.js application in `bhagwandas-site/`.
+A cinematic construction website built around drawings, materials and the process of bringing a building to life.
 
-## Run locally
+**[Live site](https://bhagwandasnsons.vercel.app/)** · **[Developer: Krish](https://krish-portfolio-one.vercel.app/)**
+
+The live host may show an earlier deployment; the latest source is on `codex/site-usability-performance`.
+
+![Mobile blueprint, navigation and process walkthrough](bhagwandas-site/docs/demo.gif)
+
+## The goal
+
+Make a construction brand feel distinctive on a phone as well as a desktop, while keeping content readable, navigation usable and deployment affordable. The performance goal is minimal layout shift and responsive image delivery, with motion that respects visitor preferences.
+
+## The experience
+
+- A larger brand mark and hero navigation that folds into one fixed menu control as you scroll.
+- Phone blueprint drawing, construction scan details and a building illustration that assembles through scrolling. Desktop adds layered project scenes and a larger process sequence.
+- GSAP scroll cameras and parallax, with Framer Motion staggered process details. Moving text and desktop video have working pause/resume controls.
+- An interactive photograph/drawing comparison and selectable foundation, structure and detail layers.
+- Persisted dark/light appearance and English/Hindi navigation and hero copy. Other business content remains English, with language attributes for assistive technology.
+- Search and quick actions through **Ctrl+K / ⌘K**, or the search button inside the phone menu. Navigate to sections, change theme or switch language.
+- A desktop pointer that expands over interactive content. Touch and reduced-motion views retain native controls.
+- A validated React contact form, clear delivery status and an explicit email-draft fallback.
+- A footer developer credit linking to Krish's main portfolio.
+
+## Stack
+
+Next.js 16 App Router · React 19 · TypeScript · GSAP / ScrollTrigger · Framer Motion · Lenis (large screens) · CSS Modules / CSS variables · Tailwind 4 base · cmdk · React Hook Form · Zod · Cloudflare Pages Functions · optional Sanity / Resend.
+
+`next/image` reserves image space and uses blur-up placeholders. Cloudflare receives committed WebP variants through a custom responsive loader; normal Next.js hosting uses its server optimizer. Sanity images use its image CDN. Mobile skips the background video to avoid unnecessary download and playback costs.
+
+## Run it
 
 ```sh
 cd bhagwandas-site
@@ -10,39 +38,60 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. To check a production build, run `npm run build` followed by `npm start` from the same directory. Run `npm run lint` for code checks.
+Open [localhost:3000](http://localhost:3000). For the static production preview:
 
-## Deploy
+```sh
+npm run build:cloudflare
+npm run preview:static
+```
 
-For the existing Vercel project, set the Root Directory to `bhagwandas-site`, use the Next.js framework preset, and build with `npm run build`.
+Open [localhost:3004](http://localhost:3004). This preview applies gzip and asset cache headers; it does not execute Cloudflare Functions. `npm run build` and `npm start` are also supported for standard Next.js hosting.
 
-### Cloudflare Pages (free static hosting)
+## Free Cloudflare Pages deployment
 
-Import this GitHub repository as a **Pages** project, then set:
+Import the GitHub repository as a **Pages** project with:
 
-- Production branch: `codex/site-usability-performance` (the branch containing the latest website).
-- Root directory: `bhagwandas-site` (required; the repository root has no `package.json`).
-- Framework preset: `Next.js (Static HTML Export)`.
-- Build command: `npm run build:cloudflare`.
-- Build output directory: `out` (relative to the root directory above).
-- Environment variable: `NODE_VERSION=22`.
+- Production branch: `codex/site-usability-performance` (or the branch you merge this work into).
+- Root directory: **`bhagwandas-site`**. The repository root has no `package.json`.
+- Framework: Next.js Static HTML Export.
+- Build command: **`npm run build:cloudflare`**.
+- Output directory: **`out`**.
+- Build variable: `NODE_VERSION=22`.
 
-Save the settings and deploy the latest commit from this branch. Cloudflare gives the project a `*.pages.dev` address and rebuilds it on new pushes. If a deployment reports that `/opt/buildhome/repo/package.json` is missing, correct the **Root directory** setting before retrying.
+Deploy through the Git-connected project so Cloudflare includes the `functions/` directory alongside the export. Static traffic stays static; only `/api/contact` invokes a Function. The build checks Pages' 25 MiB asset limit and excludes the unused oversized logo video from the generated upload. Source media stays intact.
 
-The Cloudflare build enables Next.js static export, uses the existing WebP images without a server image optimizer, and excludes only the unused `logo-animation.mp4` from the generated upload because it exceeds Pages' 25 MiB file limit. The original video remains in `public/`. All animations and the email-draft enquiry form work in the browser. Normal local and Vercel builds keep their existing Next.js server behavior.
+For the existing Vercel project, keep `bhagwandas-site` as the root and `npm run build` as the build command. The email backend in this change targets Cloudflare Pages Functions; standard Next.js development or Vercel hosting uses the form's fallback until an equivalent backend is provided.
 
-To check the Cloudflare output locally, run `npm run build:cloudflare` inside `bhagwandas-site`, then serve `out/` with a static file server, for example `python -m http.server 3003 --directory out`. Use a normal `npm run build` again before `npm start`.
+## Editable content and email
 
-## Content and contact
+**Ready to connect; no provider account or secret is included.**
 
-- Contact links and the enquiry form use `krishdodiya0212@gmail.com`.
-- The form prepares an email draft; visitors send it through their email app. It does not submit to a server.
-- Gallery captions describe the existing imagery. Add verified project names, locations and completion details when available.
-- Images use optimized WebP copies with responsive sizing and lazy loading; original JPEGs are retained.
-- The background video loads on desktop when motion and data-saving preferences allow it. Mobile visitors receive a lightweight image.
-- The dark gold design includes a skippable blueprint entrance, section transition sweeps, scroll reveals, image parallax and an animated mobile menu. Reduced-motion preferences disable these effects.
-- On larger screens, scrolling frames the hero, draws a blueprint through three process chapters and layers the project images. Phones and short viewports use ordinary document flow with lighter effects.
-- The full hero navigation collapses into a single floating menu control while scrolling. Its ring tracks reading progress; the full-screen site index opens with a circular reveal and remains keyboard accessible.
-- An interactive architectural study assembles a building as visitors scroll. Foundation, Structure and Detail controls highlight its layers; phones and reduced-motion views show the complete illustration.
+Projects and process stages come from the shared content layer. Set `SANITY_PROJECT_ID` and `SANITY_DATASET` to fetch published content during deployment. Without configuration, valid bundled content is used. Updates require a rebuild, optionally through a publish webhook. [Sanity setup and Studio schemas](bhagwandas-site/cms/sanity/README.md).
 
-The root `index.html`, `styles.css` and `script.js` are an older static prototype, not the Next.js application.
+For email, set runtime secrets `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` using a verified Resend sender. The server-owned recipient defaults to `krishdodiya0212@gmail.com`; `CONTACT_TO_EMAIL` can override it. Without those settings, no email is sent and the form offers an email draft. A success notice appears only after provider acceptance. [Complete integration instructions](bhagwandas-site/docs/INTEGRATIONS.md).
+
+## Measured quality
+
+Lighthouse 13.5 audits on 2026-10-14, using a local **production static export**, gzip delivery, default dark/English settings and Chrome headless. Mobile uses Lighthouse's simulated mobile throttling; desktop uses its desktop preset. These are local lab measurements, not claims about the deployed host or every device.
+
+- **Mobile:** Performance 82 · Accessibility 100 · Best practices 100 · SEO 100. CLS 0, LCP 4.4 s, total blocking time 90 ms.
+- **Desktop:** Performance 98 · Accessibility 100 · Best practices 100 · SEO 100. CLS 0, LCP 0.9 s, total blocking time 80 ms.
+
+![Actual Lighthouse report](bhagwandas-site/docs/performance/lighthouse-mobile.png)
+
+[Mobile report](bhagwandas-site/docs/performance/mobile.report.html) · [Desktop report](bhagwandas-site/docs/performance/desktop.report.html) · raw JSON alongside each report. Mobile performance still has room to improve; animation/runtime and initial rendering costs remain. A 100 accessibility audit does not replace a full assistive-technology review.
+
+Validation includes clean lint, 17 integration/schema tests, both production build modes, and a successful Cloudflare Function bundle. Browser checks cover 320×568 through 1440×900, portrait/landscape, light/dark controls, Hindi on a small phone, search navigation, contact validation and the unconfigured delivery fallback. Responsive checks use Chromium viewport emulation; physical iOS/Android testing remains useful.
+
+```sh
+npm run lint
+npm run test
+```
+
+Tests mock the email provider and CMS. They never send real enquiries. Motion has reduced-motion fallbacks, keyboard navigation, modal focus handling, touch-sized controls and ordinary document flow on phones.
+
+## Content and assets
+
+Gallery images are **visual studies**, not fabricated completed-project claims. Add verified project details when available. [Photography credits](IMAGE_CREDITS.md). Responsive variants are committed; after replacing a source image, regenerate them with `python scripts/prepare-images.py` inside the app (optional Pillow tooling).
+
+The application lives in `bhagwandas-site/`. Root `index.html`, `styles.css` and `script.js` are an earlier static prototype.

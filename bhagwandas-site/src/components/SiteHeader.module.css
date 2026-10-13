@@ -136,3 +136,22 @@
 @media (prefers-reduced-motion: reduce) {
   .expanded, .trigger, .surveyRail, .triggerIcon i, .closeIcon, .menuNav a, .menuNav a::before, .linkLabel, .linkArrow { transition: none; }
 }
+
+/* Brand proportions remain readable beside the compact phone menu. */
+.header, .expanded { height: 80px; }
+.mark { width: 52px; height: 78px; }
+.brand { font-size: 16px; }
+.expanded { gap: 18px; }
+.desktopNav { gap: clamp(14px, 1.5vw, 24px); }
+.desktopSettings { flex-shrink: 0; }
+.menuSettings { display: flex; justify-content: flex-end; padding-block: 12px 20px; }
+@media (max-width: 1279px) { .desktopSettings { display: none !important; } }
+@media (max-width: 767px) {
+  .header, .expanded { height: 66px; }
+  .mark { width: 44px; height: 66px; }
+  .brand { font-size: 13px; gap: 9px; }
+  .brand small { font-size: 7px; }
+  .trigger { top: 7px; }
+  .menuSettings { justify-content: flex-start; }
+}
+@media (max-width: 359px) { .brand { font-size: 12px; gap: 7px; } .mark { width: 40px; height: 60px; } }

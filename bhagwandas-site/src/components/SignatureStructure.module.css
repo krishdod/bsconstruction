@@ -28,6 +28,11 @@
 .drawingHeading, .drawingCaption { display: flex; justify-content: space-between; gap: 20px; color: #6f6048; font: 7px/1.7 var(--font-geist-mono), monospace; letter-spacing: .07em; text-transform: uppercase; }
 .drawingHeading { padding-bottom: 14px; border-bottom: 1px solid #27231c2b; }
 .drawingHeading > span:first-child { color: var(--ink); }
+.assemblyGuide { display: none; }
+.assemblyStage { min-width: 0; color: #645338; font: 6px/1.5 var(--font-geist-mono), monospace; letter-spacing: .035em; text-transform: uppercase; }
+.assemblyStage > span { display: block; margin-bottom: 7px; }
+.assemblyStage > i { display: block; height: 2px; background: #27231c20; overflow: hidden; }
+.assemblyStage b { display: block; height: 100%; background: #4b3e2b; transform-origin: left; }
 .drawingCaption { padding-top: 13px; border-top: 1px solid #27231c2b; }
 .svg { display: block; width: 100%; height: auto; max-height: 620px; overflow: visible; }
 .guides { fill: none; stroke: #27231c28; stroke-width: .7; }
@@ -72,6 +77,10 @@
   .inspector { padding-top: 25px; }
   .layerButton { gap: 6px; padding-inline: 7px; }
   .description { font-size: 12px; }
+}
+
+@media (max-width: 1099px), (hover: none), (pointer: coarse) {
+  .assemblyGuide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-block: 18px 2px; }
 }
 
 @media (max-width: 767px) {

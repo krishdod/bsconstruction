@@ -1,6 +1,9 @@
 import Image from "next/image";
 import SiteHeader from "@/components/SiteHeader";
 import HeroVideo from "@/components/HeroVideo";
+import HeroCopy from "@/components/HeroCopy";
+import { getSiteContent } from "@/lib/siteContent";
+import { imageSource, imageBlur } from "@/lib/imagery";
 import ContactForm from "@/components/ContactForm";
 import CopyrightYear from "@/components/CopyrightYear";
 import ExperienceMotion from "@/components/ExperienceMotion";
@@ -17,21 +20,15 @@ const services = [
   { number: "03", title: "Interior finishing", description: "Attention to the details, materials and finishes that make a space feel complete." },
 ];
 
-// Visual studies of construction and materials, without completed-project claims.
-const gallery = [
-  { title: "From the ground up", label: "Construction", image: "/imagery/structural-construction.webp", alt: "Crane hook above concrete columns, steel reinforcement and formwork on an active construction site", position: "50% 48%" },
-  { title: "Every line matters", label: "Material & structure", image: "/imagery/concrete-detail.webp", alt: "Sunlight tracing the edges of a sculptural concrete stair and exposed concrete walls", position: "58% 50%" },
-  { title: "Spaces, considered.", label: "Interior finishing", image: "/imagery/warm-interior.webp", alt: "Warm timber-lined interior with a pale sofa, dining table and carefully arranged lighting", position: "50% 57%" },
-];
-
-export default function Home() {
+export default async function Home() {
+  const content = await getSiteContent();
   return (
     <>
       <a href="#main-content" className="skip-link">Skip to content</a>
       <SiteHeader />
       <ExperienceMotion />
       <CinematicScroll />
-      <main id="main-content" tabIndex={-1}>
+      <main lang="en" id="main-content" tabIndex={-1}>
         <div id="home" className="hero-sequence">
         <section className="hero" aria-labelledby="hero-title">
           <HeroVideo />
@@ -39,18 +36,7 @@ export default function Home() {
           <div className="hero-grid" aria-hidden="true" />
           <div className="hero-crosshair hero-crosshair-one" aria-hidden="true" />
           <div className="hero-crosshair hero-crosshair-two" aria-hidden="true" />
-          <div className="hero-content page-width">
-            <p className="eyebrow hero-eyebrow"><span className="status-dot" aria-hidden="true" /> Bhagwandas &amp; Sons Construction</p>
-            <h1 id="hero-title"><span className="hero-line"><span>Experts</span></span><span className="hero-line"><span>since <em>1997.</em></span></span></h1>
-            <div className="hero-bottom">
-              <div>
-                <p className="hero-description">Construction management, general contracting and a commitment to doing things well.</p>
-                <a className="button button-primary" href="#contact">Discuss your project <span aria-hidden="true">↗</span></a>
-              </div>
-              <div className="hero-signature" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none"><circle cx="90" cy="90" r="76" /><circle cx="90" cy="90" r="60" strokeDasharray="2 8" /><path d="M90 0v180M0 90h180M47 127V68l43-25 43 25v59H47Z" /><path d="m47 68 43 24 43-24M90 92v35M67 80v47M113 80v47" /></svg><span>Precision.<br />Purpose.<br />Progress.</span></div>
-              <a className="scroll-link" href="#solutions">Scroll to explore <span aria-hidden="true">↓</span></a>
-            </div>
-          </div>
+          <HeroCopy signature={<div className="hero-signature" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none"><circle cx="90" cy="90" r="76" /><circle cx="90" cy="90" r="60" strokeDasharray="2 8" /><path d="M90 0v180M0 90h180M47 127V68l43-25 43 25v59H47Z" /><path d="m47 68 43 24 43-24M90 92v35M67 80v47M113 80v47" /></svg><span>Precision.<br />Purpose.<br />Progress.</span></div>} />
         </section>
         </div>
 
@@ -82,7 +68,7 @@ export default function Home() {
           </div>
         </section>
 
-        <CinematicProcess />
+        <CinematicProcess chapters={content.process} />
 
         <section id="projects" className="section section-light" aria-labelledby="projects-title">
           <div className="page-width">
@@ -91,14 +77,14 @@ export default function Home() {
               <p className="section-copy" data-reveal>Visual studies in construction, materials and interior finishing. A closer look at how buildings take shape.</p>
             </div>
             <div className="project-grid cinematic-gallery">
-              {gallery.map((item, index) => (
+              {content.projects.map((item, index) => (
                 <div className="project-scene" key={item.title}>
                 <div className="project-marker" aria-hidden="true" />
                 <figure className="project-card" data-project-scene>
                   <div className="project-surface">
-                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 899px) 100vw, (max-height: 719px) 33vw, (hover: none) 33vw, (pointer: coarse) 33vw, (min-width: 1400px) 1280px, calc(100vw - 96px)" style={{ objectPosition: item.position }} />
+                  <Image src={imageSource(item.image)} placeholder="blur" blurDataURL={imageBlur(item.image)} alt={item.alt} fill sizes="(max-width: 899px) 100vw, (max-height: 719px) 33vw, (hover: none) 33vw, (pointer: coarse) 33vw, (min-width: 1400px) 1280px, calc(100vw - 96px)" style={{ objectPosition: item.position }} />
                   <div className="project-shade" />
-                  <span className="project-frame-number" aria-hidden="true">0{index + 1}<span> / 03</span></span>
+                  <span className="project-frame-number" aria-hidden="true">0{index + 1}<span> / {String(content.projects.length).padStart(2, "0")}</span></span>
                   <span className="project-study-label" aria-hidden="true">Visual study</span>
                   <figcaption><p className="eyebrow">{item.label}</p><h3>{item.title}</h3><span className="project-caption-line" aria-hidden="true" /></figcaption>
                   </div>
@@ -125,7 +111,7 @@ export default function Home() {
               <a className="text-link" href="#contact">Get to know us <span aria-hidden="true">↗</span></a>
             </div>
             <div className="section-image about-image" data-reveal="image">
-              <Image src="/about-2.webp" alt="Two construction professionals working together on site" fill sizes="(max-width: 899px) 100vw, 50vw" data-parallax />
+              <Image src={imageSource("/about-2.webp")} placeholder="blur" alt="Two construction professionals working together on site" fill sizes="(max-width: 899px) 100vw, 50vw" data-parallax />
               <div className="experience-note"><span>Since</span><strong>1997</strong></div>
             </div>
           </div>
@@ -145,8 +131,8 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="footer">
-        <div className="page-width footer-inner"><p>© <CopyrightYear /> Bhagwandas &amp; Sons Construction</p><a href="#home">Back to top <span aria-hidden="true">↑</span></a></div>
+      <footer className="footer" lang="en">
+        <div className="page-width footer-inner"><p>© <CopyrightYear /> Bhagwandas &amp; Sons Construction</p><a className="developer-credit" href="https://krish-portfolio-one.vercel.app/" target="_blank" rel="noopener noreferrer">Concept &amp; code by Krish <span aria-hidden="true">↗</span></a><a href="#home">Back to top <span aria-hidden="true">↑</span></a></div>
       </footer>
     </>
   );

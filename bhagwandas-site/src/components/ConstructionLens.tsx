@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { imageSource } from "@/lib/imagery";
 import { useId, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import styles from "./ConstructionLens.module.css";
 
@@ -62,7 +63,7 @@ export default function ConstructionLens() {
       >
         <Image
           className={styles.photograph}
-          src="/project-1.webp"
+          src={imageSource("/project-1.webp")} placeholder="blur"
           alt="Scaffolding surrounding a building under construction"
           fill
           draggable={false}
@@ -74,7 +75,7 @@ export default function ConstructionLens() {
           <Image
             className={styles.drawingImage}
             style={{ filter: `url(#${filterId})` }}
-            src="/project-1.webp"
+            src={imageSource("/project-1.webp")} placeholder="blur"
             alt=""
             fill
             draggable={false}

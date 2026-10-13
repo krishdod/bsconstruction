@@ -1,0 +1,405 @@
+/* Shared colours for controls and the two page palettes. Dark is the default. */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #0c0d0f;
+  --surface-raised: #151619;
+  --text-primary: #f0f0ed;
+  --text-secondary: #a1a2a6;
+  --border-subtle: #ffffff28;
+  --accent: #ecc681;
+  --accent-contrast: #17130d;
+  --background: var(--surface);
+  --foreground: var(--text-primary);
+  --muted: var(--text-secondary);
+  --amber: var(--accent);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface: #f7f5ef;
+  --surface-raised: #fffefa;
+  --text-primary: #242821;
+  --text-secondary: #5e625a;
+  --border-subtle: #24282133;
+  --accent: #79500f;
+  --accent-contrast: #fffefa;
+}
+
+/* Photographic scenes retain their own ink-and-gold palette in both themes. */
+:root[data-theme="light"] :is(.hero-sequence, .intro-screen, .project-card) {
+  --amber: #ecc681;
+}
+
+:root[data-theme="light"] body {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] ::selection {
+  background: #d9b97b;
+  color: #242821;
+}
+
+:root[data-theme="light"] :is(button, a, input, select, textarea):focus-visible {
+  outline-color: #925c0a;
+}
+
+:root[data-theme="light"] :is(.section-light, .footer) {
+  background: var(--surface);
+}
+
+:root[data-theme="light"] .section-dark {
+  background: #edeae1;
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .section-cream {
+  background: radial-gradient(ellipse at 100% 50%, #d9b97b18, transparent 60%), #f0ede4;
+}
+
+:root[data-theme="light"] .section {
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme="light"] :is(.text-muted, .section-index) {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] :is(.values-grid > div, .process-list li, .footer-inner) {
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme="light"] .values-grid h3 {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .text-link {
+  border-color: #79500f80;
+}
+
+:root[data-theme="light"] .button-primary {
+  color: var(--accent-contrast);
+  box-shadow: 0 0 0 1px #79500f30;
+}
+
+:root[data-theme="light"] .button-primary:hover {
+  background: #62400b;
+}
+
+:root[data-theme="light"] .hero .button-primary {
+  color: #17130d;
+  box-shadow: 0 0 0 1px #ecc68150;
+}
+
+:root[data-theme="light"] .hero .button-primary:hover {
+  background: #f4d8a7;
+}
+
+:root[data-theme="light"] .contact-form {
+  background: var(--surface-raised);
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme="light"] :is(.form-field label, .form-help, .footer-inner) {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .form-input {
+  background: #f7f5ef;
+  border-color: #6d6c6266;
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .form-input:hover {
+  border-color: #6d6c62;
+}
+
+:root[data-theme="light"] .form-input:focus {
+  border-color: var(--accent);
+}
+
+:root[data-theme="light"] .form-input::placeholder {
+  color: #666960;
+  opacity: 1;
+}
+
+:root[data-theme="light"] :is(.form-help a, .contact-email, .footer a) {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] .contact-email {
+  border-color: #79500f80;
+}
+
+/* Module overrides are scoped to their semantic region, never generated hashes. */
+:root[data-theme="light"] #solutions [class*="_registerHeading"] {
+  border-color: #79500f80;
+  color: var(--accent);
+}
+
+:root[data-theme="light"] #solutions [class*="_registerHeading"] > span:last-child {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] #solutions [class*="_row"] {
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] #solutions [class*="_row"]::before {
+  background: linear-gradient(90deg, #79500f0c, transparent);
+}
+
+:root[data-theme="light"] #solutions [class*="_row"]::after {
+  background: var(--accent);
+}
+
+:root[data-theme="light"] #solutions [class*="_row"] p {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] #solutions [class*="_number"] {
+  -webkit-text-stroke-color: #79500fb3;
+}
+
+:root[data-theme="light"] #solutions [class*="_row"]:is(:hover, :focus-visible) [class*="_number"] {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] #solutions [class*="_arrow"] {
+  color: var(--accent);
+  border-color: #79500f66;
+}
+
+:root[data-theme="light"] #solutions [class*="_row"]:is(:hover, :focus-visible) [class*="_arrow"] {
+  background: #79500f12;
+}
+
+/* The interactive drawing stays dark; its external labels follow the page. */
+:root[data-theme="light"] #solutions [class*="_controlHeading"] label {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] #solutions :is([class*="_controlHeading"] > span, [class*="_rangeLabels"], [class*="_description"]) {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] #solutions [class*="_range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, #79500f 0%, #79500f var(--drawing-reveal), #24282155 var(--drawing-reveal), #24282155 100%);
+}
+
+:root[data-theme="light"] #solutions [class*="_range"]::-moz-range-track {
+  background: #24282155;
+}
+
+:root[data-theme="light"] #solutions [class*="_range"]::-moz-range-progress {
+  background: var(--accent);
+}
+
+:root[data-theme="light"] #solutions [class*="_range"]::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--surface);
+}
+
+:root[data-theme="light"] #solutions [class*="_range"]::-moz-range-thumb {
+  box-shadow: 0 0 0 5px var(--surface);
+}
+
+:root[data-theme="light"] #solutions [class*="_range"]:is(:hover, :focus-visible)::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--surface), 0 0 0 7px #79500f55;
+}
+
+:root[data-theme="light"] #process {
+  background: radial-gradient(ellipse at 10% 10%, #d9b97b12, transparent 40%), #edeae1;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] #process :is([class*="_eyebrow"], [class*="_title"] > span, [class*="_chapterLabel"], [class*="_details"] > li > span) {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] #process :is([class*="_introduction"], [class*="_chapterDescription"], [class*="_details"] > li, [class*="_endnote"], [class*="_visualFooter"]) {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] #process :is([class*="_eyebrow"] > span, [class*="_visualFooter"] > span:first-child) {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] #process [class*="_introduction"] {
+  border-color: #79500f80;
+}
+
+:root[data-theme="light"] #process :is([class*="_chapter"], [class*="_endnote"]) {
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme="light"] #process [class*="_chapterNumber"] {
+  -webkit-text-stroke-color: #79500fb3;
+}
+
+:root[data-theme="light"] #process [class*="_railMark"] {
+  color: var(--accent);
+  background: #edeae1;
+}
+
+:root[data-theme="light"] #process [class*="_railTrack"] {
+  background: #24282133;
+}
+
+:root[data-theme="light"] #process [class*="_railTrack"] > span {
+  background: var(--accent);
+}
+
+/* A warm paper architectural plate is intentional in both page themes. */
+:root[data-theme="light"] section[aria-labelledby="vision-title"] {
+  --ink: #27231c;
+  --paper: #dfcfaf;
+}
+
+:root[data-theme="light"] [aria-label="Our principles"] {
+  background: #eeeae0;
+  color: var(--text-primary);
+  border-color: #79500f40;
+}
+
+:root[data-theme="light"] [aria-label="Our principles"] [class*="_phrase"] {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] [aria-label="Our principles"] :is([class*="_phrase"] small, [class*="_controlLabel"]) {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] [aria-label="Our principles"] [class*="_separator"] {
+  color: #79500fb3;
+}
+
+:root[data-theme="light"] [aria-label="Our principles"] [class*="_viewport"]::before,
+:root[data-theme="light"] [aria-label="Our principles"] [class*="_viewport"]::after {
+  background: repeating-linear-gradient(90deg, #79500f66 0 1px, transparent 1px 12px);
+}
+
+:root[data-theme="light"] [aria-label="Our principles"] :is([class*="_controls"], [class*="_toggle"]) {
+  border-color: #79500f66;
+}
+
+:root[data-theme="light"] [aria-label="Our principles"] [class*="_toggle"] {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] [aria-label="Our principles"] [class*="_toggle"]:hover {
+  background: #79500f0c;
+  border-color: var(--accent);
+}
+
+/* The fixed trigger gains a light surface while the hero wordmark stays white. */
+:root[data-theme="light"] header {
+  --amber: #ecc681;
+}
+
+:root[data-theme="light"] header [aria-controls="site-menu"] {
+  --amber: var(--accent);
+  background: #fffefaf2;
+  color: var(--text-primary);
+  border-color: #79500f80;
+  box-shadow: 0 8px 30px #24282116;
+}
+
+:root[data-theme="light"] header [aria-controls="site-menu"]:hover {
+  background: #eeeae0;
+  border-color: var(--accent);
+}
+
+:root[data-theme="light"] header [class*="_triggerText"] > span {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] header [class*="_track"] {
+  stroke: #79500f45;
+}
+
+:root[data-theme="light"] header :is([class*="_railLabel"], [class*="_railSection"] > span) {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] header [class*="_railSection"] {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] header [class*="_railTicks"] {
+  border-color: #79500f66;
+  background-image: repeating-linear-gradient(0deg, #79500f66 0 1px, transparent 1px 12px);
+}
+
+:root[data-theme="light"] header [class*="_railTicks"]::after {
+  background-image: repeating-linear-gradient(0deg, #79500f80 0 1px, transparent 1px 60px);
+}
+
+:root[data-theme="light"] header [class*="_railTicks"] > span {
+  background: var(--accent);
+}
+
+:root[data-theme="light"] #site-menu {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] #site-menu::backdrop {
+  background: #24282180;
+}
+
+:root[data-theme="light"] #site-menu [class*="_dialogGrid"] {
+  background-image: linear-gradient(#79500f0b 1px, transparent 1px), linear-gradient(90deg, #79500f0b 1px, transparent 1px);
+}
+
+:root[data-theme="light"] #site-menu [class*="_dialogTop"],
+:root[data-theme="light"] #site-menu [class*="_dialogTop"]::before {
+  background: var(--surface);
+}
+
+:root[data-theme="light"] #site-menu :is([class*="_wordmarkCaption"], [class*="_linkNumber"], [class*="_linkArrow"], [class*="_linkLabel"] small, [class*="_menuAside"] p, [class*="_asideFoot"], [class*="_asideLabel"], [class*="_dialogBottom"]) {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] #site-menu :is([class*="_wordmarkCaption"], [class*="_asideFoot"], [class*="_dialogBottom"], [class*="_menuNav"] a) {
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme="light"] #site-menu [class*="_menuAside"] svg {
+  stroke: #79500f80;
+}
+
+:root[data-theme="light"] #site-menu [class*="_menuAside"] svg text {
+  fill: var(--text-secondary);
+}
+
+:root[data-theme="light"] #site-menu :is([class*="_close"], [class*="_closeIcon"]) {
+  color: var(--text-primary);
+  border-color: #79500f66;
+}
+
+:root[data-theme="light"] #site-menu [class*="_closeIcon"] {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] #site-menu [class*="_menuNav"] a {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] #site-menu [class*="_menuNav"] a::before {
+  background: #79500f0c;
+}
+
+:root[data-theme="light"] #site-menu [class*="_menuNav"] a:is(:hover, [aria-current]),
+:root[data-theme="light"] #site-menu [class*="_menuNav"] a[aria-current] [class*="_linkNumber"],
+:root[data-theme="light"] #site-menu [class*="_menuNav"] a:hover [class*="_linkArrow"] {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="light"] #process [class*="_chapterNumber"] {
+    color: var(--accent);
+  }
+}

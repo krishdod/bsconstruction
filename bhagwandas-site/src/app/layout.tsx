@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./themes.css";
 import "lenis/dist/lenis.css";
 import SmoothScroll from "@/components/SmoothScroll";
+import { SiteSettingsProvider } from "@/components/SiteSettings";
+import { SITE_SETTINGS_BOOTSTRAP } from "@/components/site-settings-bootstrap";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -47,13 +50,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: SITE_SETTINGS_BOOTSTRAP }} /></head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <SmoothScroll>
+        <SiteSettingsProvider><SmoothScroll>
           {children}
-        </SmoothScroll>
+        </SmoothScroll></SiteSettingsProvider>
       </body>
     </html>
   );
