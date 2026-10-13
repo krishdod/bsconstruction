@@ -96,7 +96,7 @@ export default function Home() {
                 <div className="project-marker" aria-hidden="true" />
                 <figure className="project-card" data-project-scene>
                   <div className="project-surface">
-                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 767px) calc(100vw - 40px), (max-height: 719px) 33vw, (max-width: 899px) 33vw, (min-width: 1400px) 1280px, calc(100vw - 96px)" style={{ objectPosition: item.position }} />
+                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 899px) 100vw, (max-height: 719px) 33vw, (hover: none) 33vw, (pointer: coarse) 33vw, (min-width: 1400px) 1280px, calc(100vw - 96px)" style={{ objectPosition: item.position }} />
                   <div className="project-shade" />
                   <span className="project-frame-number" aria-hidden="true">0{index + 1}<span> / 03</span></span>
                   <span className="project-study-label" aria-hidden="true">Visual study</span>
@@ -125,7 +125,7 @@ export default function Home() {
               <a className="text-link" href="#contact">Get to know us <span aria-hidden="true">↗</span></a>
             </div>
             <div className="section-image about-image" data-reveal="image">
-              <Image src="/about-2.webp" alt="Two construction professionals working together on site" fill sizes="(max-width: 767px) 100vw, 50vw" data-parallax />
+              <Image src="/about-2.webp" alt="Two construction professionals working together on site" fill sizes="(max-width: 899px) 100vw, 50vw" data-parallax />
               <div className="experience-note"><span>Since</span><strong>1997</strong></div>
             </div>
           </div>

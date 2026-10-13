@@ -29,7 +29,13 @@ export default function ExperienceMotion() {
     root.classList.add("experience-ready");
 
     const finishIntro = (immediate = false) => {
-      if (introFinished) return;
+      if (introFinished) {
+        if (immediate) {
+          introExit?.kill();
+          intro.style.display = "none";
+        }
+        return;
+      }
       introFinished = true;
       clearTimeout(introTimer);
       root.classList.add("intro-complete");
@@ -56,13 +62,14 @@ export default function ExperienceMotion() {
     skipRef.current = () => finishIntro();
 
     const introContext = gsap.context(() => {
-      if (reducedMotion.matches) {
+      if (reducedMotion.matches || (window.location.hash && window.location.hash !== "#home")) {
         finishIntro(true);
         return;
       }
 
       intro.style.removeProperty("display");
       intro.style.removeProperty("pointer-events");
+      intro.style.removeProperty("opacity");
       intro.inert = false;
       intro.removeAttribute("aria-hidden");
       gsap.timeline()
@@ -83,6 +90,8 @@ export default function ExperienceMotion() {
       }
     };
     reducedMotion.addEventListener("change", handleMotionPreference);
+    const completeIntroForNavigation = () => finishIntro(true);
+    window.addEventListener("experience:navigation-start", completeIntroForNavigation);
 
     const updateProgress = () => {
       scrollFrame = 0;
@@ -100,72 +109,76 @@ export default function ExperienceMotion() {
     resizeObserver?.observe(document.body);
 
     const motion = gsap.matchMedia();
-    motion.add("(prefers-reduced-motion: no-preference)", () => {
+    motion.add({
+      desktop: "(min-width: 900px) and (min-height: 720px) and (hover: hover) and (pointer: fine)",
+      motion: "(prefers-reduced-motion: no-preference)",
+    }, (context) => {
+      if (!context.conditions?.motion) return;
+      const desktop = Boolean(context.conditions.desktop);
       let curtainTimeline: gsap.core.Timeline | undefined;
       gsap.set(curtain, { yPercent: 100, y: 0 });
-      const transitionSection = (event: MouseEvent) => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || !(event.target instanceof Element)) return;
-        const anchor = event.target.closest<HTMLAnchorElement>("a[href]");
-        if (!anchor || anchor.hasAttribute("download") || (anchor.target && anchor.target !== "_self") || anchor.classList.contains("skip-link")) return;
-        const destination = new URL(anchor.href, window.location.href);
-        if (destination.origin !== window.location.origin || destination.pathname !== window.location.pathname || destination.search !== window.location.search || !destination.hash || destination.hash === "#main-content") return;
-        let target: HTMLElement | null;
-        try {
-          target = document.getElementById(decodeURIComponent(destination.hash.slice(1)));
-        } catch {
-          return;
-        }
-        if (!target) return;
-
+      const transitionSection = (event: Event) => {
+        const detail = (event as CustomEvent<{ hash?: string; initial?: boolean }>).detail;
+        if (!detail || detail.initial || detail.hash === "#main-content") return;
         curtainTimeline?.kill();
         gsap.set(curtain, { yPercent: 100, y: 0 });
         curtainTimeline = gsap.timeline({
           onComplete: () => { gsap.set(curtain, { yPercent: 100, y: 0 }); },
         })
-          .to(curtain, { yPercent: 0, duration: 0.28, ease: "power3.inOut" })
-          .to(curtain, { yPercent: -100, duration: 0.4, ease: "power3.inOut" }, ">+=0.08");
+          .to(curtain, { yPercent: 0, duration: desktop ? 0.28 : 0.18, ease: "power3.inOut" })
+          .to(curtain, { yPercent: -100, duration: desktop ? 0.4 : 0.28, ease: "power3.inOut" }, ">+=0.05");
       };
-      document.addEventListener("click", transitionSection);
+      window.addEventListener("experience:navigation-start", transitionSection);
 
+      const reveals = new Map<HTMLElement, gsap.core.Tween>();
+      let revealObserver: IntersectionObserver | undefined;
       if (typeof IntersectionObserver !== "undefined") {
+        revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            reveals.get(entry.target as HTMLElement)?.play();
+            revealObserver?.unobserve(entry.target);
+          });
+        }, { rootMargin: "0px 0px -8% 0px", threshold: 0.01 });
         document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((element) => {
           if (element.parentElement?.closest("[data-reveal]")) return;
           const bounds = element.getBoundingClientRect();
-          if (bounds.bottom <= 0) return;
+          if (bounds.bottom <= 0 || element.contains(document.activeElement)) return;
           const kind = element.dataset.reveal;
-          const inView = bounds.top < window.innerHeight * 0.9;
-          gsap.fromTo(element,
-            { opacity: 0, y: kind === "card" ? 48 : 30, scale: kind === "image" ? 0.97 : 1 },
+          const tween = gsap.fromTo(element,
+            { opacity: 0, y: desktop ? (kind === "card" ? 40 : 28) : 18, scale: desktop && kind === "image" ? 0.97 : 1 },
             {
               opacity: 1, y: 0, scale: 1,
-              duration: kind === "image" ? 1.1 : 0.85,
+              duration: desktop ? (kind === "image" ? 1 : 0.8) : 0.55,
               ease: "power3.out",
-              delay: inView && !introFinished ? 1.5 : 0,
-              scrollTrigger: { trigger: element, start: "top 90%", once: true },
+              paused: true,
             },
           );
+          reveals.set(element, tween);
+          revealObserver?.observe(element);
         });
       }
 
-      document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((element) => {
-        gsap.fromTo(element, { yPercent: -3, scale: 1.08 }, {
-          yPercent: 3, scale: 1.08, ease: "none",
-          scrollTrigger: { trigger: element.parentElement ?? element, start: "top bottom", end: "bottom top", scrub: 0.8 },
+      if (desktop) {
+        document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((element) => {
+          gsap.fromTo(element, { yPercent: -3, scale: 1.08 }, {
+            yPercent: 3, scale: 1.08, ease: "none",
+            scrollTrigger: { trigger: element.parentElement ?? element, start: "top bottom", end: "bottom top", scrub: 0.8 },
+          });
         });
-      });
+      }
 
       const revealFocusedContent = (event: FocusEvent) => {
         if (!(event.target instanceof HTMLElement)) return;
         let element = event.target.closest<HTMLElement>("[data-reveal]");
         while (element) {
-          gsap.killTweensOf(element);
-          gsap.set(element, { opacity: 1, y: 0, scale: 1 });
+          reveals.get(element)?.progress(1).pause();
+          revealObserver?.unobserve(element);
           element = element.parentElement?.closest<HTMLElement>("[data-reveal]") ?? null;
         }
       };
       document.addEventListener("focusin", revealFocusedContent);
 
-      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
       let cursorFrame = 0;
       let pointerX = 0;
       let pointerY = 0;
@@ -176,7 +189,7 @@ export default function ExperienceMotion() {
         cursor.style.opacity = "1";
       };
       const moveCursor = (event: PointerEvent) => {
-        if (!finePointer.matches || event.pointerType === "touch") return;
+        if (event.pointerType === "touch") return;
         pointerX = event.clientX;
         pointerY = event.clientY;
         if (!cursorFrame) cursorFrame = requestAnimationFrame(updateCursor);
@@ -186,21 +199,21 @@ export default function ExperienceMotion() {
         cursorFrame = 0;
         cursor.style.opacity = "0";
       };
-      const updatePointerPreference = () => { if (!finePointer.matches) hideCursor(); };
-      window.addEventListener("pointermove", moveCursor, { passive: true });
-      document.addEventListener("pointerleave", hideCursor);
-      window.addEventListener("blur", hideCursor);
-      finePointer.addEventListener("change", updatePointerPreference);
+      if (desktop) {
+        window.addEventListener("pointermove", moveCursor, { passive: true });
+        document.addEventListener("pointerleave", hideCursor);
+        window.addEventListener("blur", hideCursor);
+      }
 
       return () => {
-        document.removeEventListener("click", transitionSection);
+        window.removeEventListener("experience:navigation-start", transitionSection);
         curtainTimeline?.kill();
         gsap.set(curtain, { yPercent: 100, y: 0 });
+        revealObserver?.disconnect();
         document.removeEventListener("focusin", revealFocusedContent);
         window.removeEventListener("pointermove", moveCursor);
         document.removeEventListener("pointerleave", hideCursor);
         window.removeEventListener("blur", hideCursor);
-        finePointer.removeEventListener("change", updatePointerPreference);
         hideCursor();
       };
     });
@@ -210,6 +223,7 @@ export default function ExperienceMotion() {
       cancelAnimationFrame(scrollFrame);
       skipRef.current = null;
       reducedMotion.removeEventListener("change", handleMotionPreference);
+      window.removeEventListener("experience:navigation-start", completeIntroForNavigation);
       window.removeEventListener("scroll", requestProgress);
       window.removeEventListener("resize", requestProgress);
       resizeObserver?.disconnect();

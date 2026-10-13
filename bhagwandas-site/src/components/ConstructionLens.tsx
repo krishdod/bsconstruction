@@ -66,7 +66,7 @@ export default function ConstructionLens() {
           alt="Scaffolding surrounding a building under construction"
           fill
           draggable={false}
-          sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1375px) 44vw, 604px"
+          sizes="(max-width: 899px) calc(100vw - 40px), (max-width: 1375px) 44vw, 604px"
         />
         <div className={styles.photographLabels} aria-hidden="true"><span className={`${styles.imageLabel} ${styles.siteLabel}`}>On site</span></div>
 
@@ -78,7 +78,7 @@ export default function ConstructionLens() {
             alt=""
             fill
             draggable={false}
-            sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1375px) 44vw, 604px"
+            sizes="(max-width: 899px) calc(100vw - 40px), (max-width: 1375px) 44vw, 604px"
           />
           <div className={styles.drawingGrid} />
           <span className={`${styles.imageLabel} ${styles.drawingLabel}`}>Drawing treatment</span>

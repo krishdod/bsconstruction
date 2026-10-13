@@ -15,17 +15,44 @@ export default function CinematicScroll() {
     const refresh = () => {
       cancelAnimationFrame(refreshFrame);
       refreshFrame = requestAnimationFrame(() => {
-        if (!disposed) ScrollTrigger.refresh();
+        if (disposed) return;
+        ScrollTrigger.refresh();
+        window.dispatchEvent(new Event("experience:layout-ready"));
       });
     };
 
     media.add({
-      desktop: "(min-width: 900px) and (min-height: 720px)",
+      desktop: "(min-width: 900px) and (min-height: 720px) and (hover: hover) and (pointer: fine)",
       motion: "(prefers-reduced-motion: no-preference)",
     }, (context) => {
       if (!context.conditions?.motion) return;
       const desktop = context.conditions.desktop;
-      if (desktop) root.classList.add("cinematic-desktop");
+      if (!desktop) {
+        // Short and touch screens get a single entrance, with native scrolling.
+        if (typeof IntersectionObserver === "undefined") return;
+        const entrances = new Map<Element, gsap.core.Timeline>();
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entrances.get(entry.target)?.play();
+            observer.unobserve(entry.target);
+          });
+        }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+        document.querySelectorAll<HTMLElement>("[data-project-scene]").forEach((card) => {
+          if (card.getBoundingClientRect().bottom <= 0) return;
+          const image = card.querySelector("img");
+          const caption = card.querySelector("figcaption");
+          if (!image || !caption) return;
+          const entrance = gsap.timeline({ paused: true })
+            .fromTo(image, { scale: 1.045 }, { scale: 1, duration: 0.8, ease: "power2.out" })
+            .fromTo(caption, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power2.out" }, 0.1);
+          entrances.set(card, entrance);
+          observer.observe(card);
+        });
+        refresh();
+        return () => { observer.disconnect(); refresh(); };
+      }
+      root.classList.add("cinematic-desktop");
 
       const hero = document.querySelector<HTMLElement>(".hero-sequence");
       if (hero) {
@@ -34,18 +61,16 @@ export default function CinematicScroll() {
           scrollTrigger: {
             trigger: hero,
             start: "top top",
-            end: desktop ? "bottom bottom" : "bottom top",
+            end: "bottom bottom",
             scrub: 0.65,
             invalidateOnRefresh: true,
           },
         });
         camera.to(".hero-camera", { scale: 1.16, yPercent: -5, duration: 1 }, 0);
-        if (desktop) {
-          camera.to(".hero-media", { clipPath: "inset(5% 4% 7% 4% round 6px)", duration: 1 }, 0)
-            .to(".hero-content", { y: -55, duration: 1 }, 0)
-            .to(".hero-signature", { rotation: 14, opacity: 0.25, duration: 1 }, 0)
-            .to(".hero-grid", { opacity: 0.2, duration: 1 }, 0);
-        }
+        camera.to(".hero-media", { clipPath: "inset(5% 4% 7% 4% round 6px)", duration: 1 }, 0)
+          .to(".hero-content", { y: -55, duration: 1 }, 0)
+          .to(".hero-signature", { rotation: 14, opacity: 0.25, duration: 1 }, 0)
+          .to(".hero-grid", { opacity: 0.2, duration: 1 }, 0);
       }
 
       const cards = gsap.utils.toArray<HTMLElement>("[data-project-scene]");
@@ -62,7 +87,7 @@ export default function CinematicScroll() {
           y: 0, ease: "none",
           scrollTrigger: { trigger: marker, start: "top bottom", end: "top 25%", scrub: 0.5 },
         });
-        if (desktop && index < cards.length - 1) {
+        if (index < cards.length - 1) {
           const nextMarker = cards[index + 1].previousElementSibling;
           gsap.to(card.querySelector(".project-surface"), {
             scale: 0.94, y: -12, opacity: 0.55, ease: "none",
@@ -78,11 +103,14 @@ export default function CinematicScroll() {
       };
     });
 
+    refresh();
     void document.fonts.ready.then(() => { if (!disposed) refresh(); });
     window.addEventListener("experience:intro-complete", refresh);
+    window.addEventListener("experience:refresh", refresh);
     return () => {
       disposed = true;
       window.removeEventListener("experience:intro-complete", refresh);
+      window.removeEventListener("experience:refresh", refresh);
       media.revert();
       cancelAnimationFrame(refreshFrame);
       root.classList.remove("cinematic-desktop");

@@ -46,8 +46,26 @@ export default function CinematicProcess() {
     if (!section) return;
 
     const motion = gsap.matchMedia(section);
-    motion.add("(min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)", () => {
+    motion.add({
+      desktop: "(min-width: 1100px) and (min-height: 700px)",
+      animate: "(prefers-reduced-motion: no-preference)",
+    }, (context) => {
+      if (!context.conditions?.animate) return;
       const chapterElements = Array.from(section.querySelectorAll<HTMLElement>("[data-process-chapter]"));
+
+      if (!context.conditions.desktop) {
+        chapterElements.forEach((chapter) => {
+          const image = chapter.querySelector<HTMLElement>("[data-process-mobile-image]");
+          const content = chapter.querySelector<HTMLElement>("[data-process-content]");
+          const entrance = gsap.timeline({
+            scrollTrigger: { trigger: chapter, start: "top 88%", once: true },
+          });
+          if (image) entrance.fromTo(image, { y: 18, opacity: 0.75 }, { y: 0, opacity: 1, duration: 0.65, ease: "power2.out" }, 0);
+          if (content) entrance.fromTo(content, { y: 16 }, { y: 0, duration: 0.6, ease: "power2.out" }, 0.08);
+        });
+        return;
+      }
+
       const scenes = Array.from(section.querySelectorAll<HTMLElement>("[data-process-scene]"));
       const narrative = section.querySelector<HTMLElement>("[data-process-narrative]");
       const rail = section.querySelector<HTMLElement>("[data-process-progress]");
@@ -119,7 +137,7 @@ export default function CinematicProcess() {
             <div className={styles.visualFrame}>
               {chapters.map((chapter, index) => (
                 <figure className={styles.scene} data-process-scene key={chapter.number} style={{ zIndex: index + 1 }}>
-                  <Image src={chapter.image} alt="" fill sizes="(max-height: 619px) 1px, (min-width: 1400px) 600px, 44vw" className={styles.sceneImage} />
+                  <Image src={chapter.image} alt="" fill sizes="(min-width: 1400px) 600px, 44vw" className={styles.sceneImage} />
                   <div className={styles.sceneShade} />
                   <figcaption className={styles.sceneCaption}>
                     <span className={styles.sceneNumber}>{chapter.number}</span>
@@ -169,8 +187,8 @@ export default function CinematicProcess() {
           <ol className={styles.chapters}>
             {chapters.map((chapter) => (
               <li className={styles.chapter} data-process-chapter key={chapter.number}>
-                <div className={styles.mobileImage}>
-                  <Image src={chapter.image} alt={chapter.alt} fill sizes="(max-width: 599px) calc(100vw - 48px), (max-width: 899px) calc(47vw - 62px), (max-height: 619px) and (min-width: 1400px) 590px, (max-height: 619px) calc(47vw - 62px), 1px" />
+                <div className={styles.mobileImage} data-process-mobile-image>
+                  <Image src={chapter.image} alt={chapter.alt} fill sizes="(max-width: 599px) 90vw, (max-width: 1399px) 44vw, 590px" />
                 </div>
                 <div className={styles.chapterContent} data-process-content>
                   <div className={styles.chapterTop}>

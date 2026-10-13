@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./SignatureStructure.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 const layers = [
   { name: "Foundation", description: "The base that connects a building to the ground." },
@@ -16,6 +20,7 @@ const layers = [
 export default function SignatureStructure() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeLayer, setActiveLayer] = useState<number | null>(null);
+  const hydrated = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
   const signatureId = useId();
   const drawingId = `${signatureId}-drawing`;
   const descriptionId = `${signatureId}-description`;
@@ -26,26 +31,36 @@ export default function SignatureStructure() {
     if (!section) return;
 
     const motion = gsap.matchMedia(section);
-    motion.add("(min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)", () => {
+    motion.add({
+      desktop: "(min-width: 1100px) and (min-height: 700px)",
+      animate: "(prefers-reduced-motion: no-preference)",
+    }, (context) => {
+      if (!context.conditions?.animate) return;
+      const desktop = context.conditions.desktop;
+      const drawing = section.querySelector<HTMLElement>("[data-signature-drawing]");
       const assembly = gsap.timeline({
         defaults: { ease: "power2.out" },
-        scrollTrigger: {
+        scrollTrigger: desktop ? {
           trigger: section,
           start: "top 85%",
           end: "center 40%",
           scrub: 0.8,
           invalidateOnRefresh: true,
+        } : {
+          trigger: drawing ?? section,
+          start: "top 85%",
+          once: true,
         },
       });
 
       assembly
-        .fromTo("[data-signature-part='foundation']", { y: 65, opacity: 0.2 }, { y: 0, opacity: 1, duration: 1 }, 0)
-        .fromTo("[data-signature-part='frame']", { y: -85, x: -25, opacity: 0.1 }, { y: 0, x: 0, opacity: 1, duration: 1.2 }, 0.12)
-        .fromTo("[data-signature-part='floor-one']", { y: 20, x: -110, opacity: 0 }, { y: 0, x: 0, opacity: 1, duration: 1.1 }, 0.22)
-        .fromTo("[data-signature-part='floor-two']", { y: -45, x: 100, opacity: 0 }, { y: 0, x: 0, opacity: 1, duration: 1.1 }, 0.36)
-        .fromTo("[data-signature-part='roof']", { y: -155, opacity: 0.1 }, { y: 0, opacity: 1, duration: 1.2 }, 0.5)
-        .fromTo("[data-signature-part='detail']", { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, 0.8)
-        .fromTo("[data-signature-orbit]", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8, ease: "none" }, 0);
+        .fromTo("[data-signature-part='foundation']", { y: desktop ? 65 : 22, opacity: 0.35 }, { y: 0, opacity: 1, duration: desktop ? 1 : 0.55 }, 0)
+        .fromTo("[data-signature-part='frame']", { y: desktop ? -85 : -28, x: desktop ? -25 : -10, opacity: 0.25 }, { y: 0, x: 0, opacity: 1, duration: desktop ? 1.2 : 0.65 }, desktop ? 0.12 : 0.06)
+        .fromTo("[data-signature-part='floor-one']", { y: desktop ? 20 : 8, x: desktop ? -110 : -25, opacity: 0.2 }, { y: 0, x: 0, opacity: 1, duration: desktop ? 1.1 : 0.6 }, desktop ? 0.22 : 0.12)
+        .fromTo("[data-signature-part='floor-two']", { y: desktop ? -45 : -14, x: desktop ? 100 : 25, opacity: 0.2 }, { y: 0, x: 0, opacity: 1, duration: desktop ? 1.1 : 0.6 }, desktop ? 0.36 : 0.18)
+        .fromTo("[data-signature-part='roof']", { y: desktop ? -155 : -40, opacity: 0.25 }, { y: 0, opacity: 1, duration: desktop ? 1.2 : 0.65 }, desktop ? 0.5 : 0.24)
+        .fromTo("[data-signature-part='detail']", { y: desktop ? -30 : -10, opacity: 0.2 }, { y: 0, opacity: 1, duration: desktop ? 0.8 : 0.45 }, desktop ? 0.8 : 0.35)
+        .fromTo("[data-signature-orbit]", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: desktop ? 1.8 : 0.9, ease: "none" }, 0);
     });
 
     return () => motion.revert();
@@ -54,7 +69,7 @@ export default function SignatureStructure() {
   const dimLayer = (index: number) => activeLayer !== null && activeLayer !== index;
 
   return (
-    <section ref={sectionRef} className={styles.section} aria-labelledby="vision-title">
+    <section ref={sectionRef} className={styles.section} aria-labelledby="vision-title" data-ready={hydrated}>
       <div className={styles.layout}>
         <div className={styles.copy}>
           <p className={styles.eyebrow}><span aria-hidden="true">✳</span> Always looking ahead</p>
@@ -63,7 +78,7 @@ export default function SignatureStructure() {
           <a href="#contact" className={styles.cta}>Let&apos;s get started <span aria-hidden="true">↗</span></a>
         </div>
 
-        <figure className={styles.drawing} id={drawingId}>
+        <figure className={styles.drawing} id={drawingId} data-signature-drawing>
           <div className={styles.drawingHeading}><span>B+S / Architectural study</span><span>Form. Framework. Finish.</span></div>
           <svg className={styles.svg} viewBox="0 0 660 680" role="img" aria-labelledby={`${signatureId}-title ${signatureId}-svg-description`}>
             <title id={`${signatureId}-title`}>The parts of a building, considered together</title>
@@ -153,9 +168,10 @@ export default function SignatureStructure() {
                 className={styles.layerButton}
                 key={layer.name}
                 type="button"
+                disabled={!hydrated}
                 aria-pressed={activeLayer === index}
                 aria-controls={`${drawingId} ${descriptionId}`}
-                onClick={() => setActiveLayer(activeLayer === index ? null : index)}
+                onClick={() => setActiveLayer((current) => current === index ? null : index)}
               >
                 <span aria-hidden="true">0{index + 1}</span>{layer.name}
               </button>

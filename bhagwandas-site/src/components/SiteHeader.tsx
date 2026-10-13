@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import styles from "./SiteHeader.module.css";
 
 const navigation = [
@@ -25,6 +25,18 @@ export default function SiteHeader() {
   const animationsRef = useRef<Animation[]>([]);
   const closingRef = useRef(false);
   const focusOnCollapseRef = useRef(false);
+  const focusOnExpandRef = useRef(false);
+  const closePromiseRef = useRef<Promise<void> | null>(null);
+  const resolveCloseRef = useRef<(() => void) | null>(null);
+  const restoreFocusRef = useRef(true);
+  const navigationRequestRef = useRef(0);
+  const irisOriginRef = useRef({ x: 0, y: 0 });
+  const bodyLockRef = useRef<{
+    bodyOverflow: string;
+    bodyPaddingRight: string;
+    rootOverflow: string;
+    rootOverscroll: string;
+  } | null>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -33,12 +45,14 @@ export default function SiteHeader() {
     const sections = navigation.map((item) => document.querySelector<HTMLElement>(item.href));
     const update = () => {
       frame = 0;
+      if (dialogRef.current?.open) return;
       const y = window.scrollY;
       const threshold = Math.min(220, Math.max(120, window.innerHeight * 0.28));
       const nextCollapsed = y > threshold;
       if (nextCollapsed !== lastCollapsed) {
         lastCollapsed = nextCollapsed;
         focusOnCollapseRef.current = nextCollapsed && Boolean(expandedRef.current?.contains(document.activeElement));
+        focusOnExpandRef.current = !nextCollapsed && document.activeElement === triggerRef.current && window.matchMedia("(min-width: 1080px)").matches;
         setCollapsed(nextCollapsed);
       }
       const distance = document.documentElement.scrollHeight - window.innerHeight;
@@ -53,30 +67,31 @@ export default function SiteHeader() {
     requestUpdate();
     window.addEventListener("scroll", requestUpdate, { passive: true });
     window.addEventListener("resize", requestUpdate);
-    const resizeObserver = new ResizeObserver(requestUpdate);
-    resizeObserver.observe(document.body);
+    const resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(requestUpdate);
+    resizeObserver?.observe(document.body);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", requestUpdate);
       window.removeEventListener("resize", requestUpdate);
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
     };
   }, []);
 
   useEffect(() => {
-    const shouldFocus = collapsed && focusOnCollapseRef.current;
+    const shouldFocus = collapsed ? focusOnCollapseRef.current : focusOnExpandRef.current;
     focusOnCollapseRef.current = false;
+    focusOnExpandRef.current = false;
     if (!shouldFocus) return;
     // A hidden-to-visible CSS transition can still be hidden in its first frame.
     let frame = 0;
     const moveFocus = () => {
-      const trigger = triggerRef.current;
-      if (!trigger) return;
-      if (getComputedStyle(trigger).visibility !== "visible") {
+      const destination = collapsed ? triggerRef.current : brandRef.current;
+      if (!destination) return;
+      if (getComputedStyle(destination).visibility !== "visible") {
         frame = requestAnimationFrame(moveFocus);
         return;
       }
-      trigger.focus({ preventScroll: true });
+      destination.focus({ preventScroll: true });
     };
     frame = requestAnimationFrame(moveFocus);
     return () => cancelAnimationFrame(frame);
@@ -87,72 +102,174 @@ export default function SiteHeader() {
     animationsRef.current = [];
   }, []);
 
+  const releaseBodyLock = useCallback(() => {
+    const previous = bodyLockRef.current;
+    if (!previous) return;
+    bodyLockRef.current = null;
+    document.body.style.overflow = previous.bodyOverflow;
+    document.body.style.paddingRight = previous.bodyPaddingRight;
+    document.documentElement.style.overflow = previous.rootOverflow;
+    document.documentElement.style.overscrollBehavior = previous.rootOverscroll;
+    window.dispatchEvent(new CustomEvent("experience:menu-change", { detail: { open: false } }));
+  }, []);
+
+  const lockBody = useCallback(() => {
+    if (bodyLockRef.current) return;
+    const root = document.documentElement;
+    const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
+    bodyLockRef.current = {
+      bodyOverflow: document.body.style.overflow,
+      bodyPaddingRight: document.body.style.paddingRight,
+      rootOverflow: root.style.overflow,
+      rootOverscroll: root.style.overscrollBehavior,
+    };
+    if (scrollbarWidth) {
+      document.body.style.paddingRight = `${parseFloat(getComputedStyle(document.body).paddingRight) + scrollbarWidth}px`;
+    }
+    root.style.overflow = "hidden";
+    root.style.overscrollBehavior = "none";
+    document.body.style.overflow = "hidden";
+    window.dispatchEvent(new CustomEvent("experience:menu-change", { detail: { open: true } }));
+  }, []);
+
   const finishClosing = useCallback(() => {
+    const wasOpen = Boolean(dialogRef.current?.open || bodyLockRef.current || closePromiseRef.current);
     closingRef.current = false;
     stopAnimations();
     const dialog = dialogRef.current;
     if (dialog?.open) dialog.close();
+    dialog?.removeAttribute("data-closing");
+    releaseBodyLock();
     setMenuOpen(false);
-    const trigger = triggerRef.current;
-    if (trigger && getComputedStyle(trigger).visibility === "visible" && trigger.getClientRects().length) {
-      trigger.focus({ preventScroll: true });
-    } else {
-      brandRef.current?.focus({ preventScroll: true });
+    if (wasOpen && restoreFocusRef.current) {
+      const trigger = triggerRef.current;
+      if (trigger && getComputedStyle(trigger).visibility === "visible" && trigger.getClientRects().length) {
+        trigger.focus({ preventScroll: true });
+      } else {
+        brandRef.current?.focus({ preventScroll: true });
+      }
     }
-  }, [stopAnimations]);
+    restoreFocusRef.current = true;
+    const resolve = resolveCloseRef.current;
+    resolveCloseRef.current = null;
+    closePromiseRef.current = null;
+    resolve?.();
+  }, [releaseBodyLock, stopAnimations]);
 
-  const closeMenu = useCallback(async () => {
+  const closeMenu = useCallback((options: { restoreFocus?: boolean } = {}): Promise<void> => {
+    restoreFocusRef.current = options.restoreFocus !== false;
+    if (closePromiseRef.current) return closePromiseRef.current;
     const dialog = dialogRef.current;
-    if (!dialog?.open || closingRef.current) return;
+    if (!dialog?.open) { releaseBodyLock(); return Promise.resolve(); }
     closingRef.current = true;
+    const promise = new Promise<void>((resolve) => { resolveCloseRef.current = resolve; });
+    closePromiseRef.current = promise;
+    const currentStyle = getComputedStyle(dialog);
+    const initialOpacity = currentStyle.opacity;
+    const initialClip = currentStyle.clipPath;
     stopAnimations();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !dialog.animate) { finishClosing(); return; }
+    dialog.setAttribute("data-closing", "true");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !dialog.animate) {
+      finishClosing();
+      return promise;
+    }
+    const lightweight = window.matchMedia("(pointer: coarse), (max-width: 767px), (max-height: 600px)").matches;
+    const origin = irisOriginRef.current;
+    const openCircle = `circle(${Math.ceil(Math.hypot(window.innerWidth, window.innerHeight))}px at ${origin.x}px ${origin.y}px)`;
+    const closedCircle = `circle(0px at ${origin.x}px ${origin.y}px)`;
     const curtain = dialog.animate(
-      [{ clipPath: "circle(150vmax at calc(100% - 70px) 55px)" }, { clipPath: "circle(0px at calc(100% - 70px) 55px)" }],
-      { duration: 380, easing: "cubic-bezier(0.7, 0, 0.3, 1)", fill: "forwards" },
+      lightweight
+        ? [{ opacity: initialOpacity, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(8px)" }]
+        : [{ clipPath: initialClip === "none" ? openCircle : initialClip }, { clipPath: closedCircle }],
+      { duration: lightweight ? 150 : 340, easing: "cubic-bezier(0.7, 0, 0.3, 1)", fill: "forwards" },
     );
     animationsRef.current = [curtain];
-    try { await curtain.finished; } catch { /* Preference changes and unmounts cancel the iris. */ }
-    if (closingRef.current && dialog.open) finishClosing();
-  }, [finishClosing, stopAnimations]);
+    void curtain.finished.catch(() => { /* Preference changes or unmounts can cancel the transition. */ }).then(() => {
+      if (closingRef.current) finishClosing();
+    });
+    return promise;
+  }, [finishClosing, releaseBodyLock, stopAnimations]);
+
+  const navigateFromMenu = useCallback(async (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const request = ++navigationRequestRef.current;
+    await closeMenu({ restoreFocus: false });
+    if (request !== navigationRequestRef.current) return;
+    window.dispatchEvent(new CustomEvent("experience:navigate", { detail: { hash: href } }));
+  }, [closeMenu]);
 
   const openMenu = useCallback(() => {
     const dialog = dialogRef.current;
     if (!dialog || dialog.open) return;
     closingRef.current = false;
+    restoreFocusRef.current = true;
     stopAnimations();
+    const bounds = triggerRef.current?.getBoundingClientRect();
+    irisOriginRef.current = bounds ? { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 } : { x: window.innerWidth - 44, y: 44 };
     dialog.showModal();
+    dialog.scrollTop = 0;
+    lockBody();
     setMenuOpen(true);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !dialog.animate) return;
+    const lightweight = window.matchMedia("(pointer: coarse), (max-width: 767px), (max-height: 600px)").matches;
+    const origin = irisOriginRef.current;
     const curtain = dialog.animate(
-      [{ clipPath: "circle(0px at calc(100% - 70px) 55px)" }, { clipPath: "circle(150vmax at calc(100% - 70px) 55px)" }],
-      { duration: 650, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" },
+      lightweight
+        ? [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "translateY(0)" }]
+        : [{ clipPath: `circle(0px at ${origin.x}px ${origin.y}px)` }, { clipPath: `circle(${Math.ceil(Math.hypot(window.innerWidth, window.innerHeight))}px at ${origin.x}px ${origin.y}px)` }],
+      { duration: lightweight ? 220 : 600, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" },
     );
+    animationsRef.current = [curtain];
+    if (lightweight) return;
     const links = Array.from(dialog.querySelectorAll<HTMLElement>("[data-menu-link]"));
-    animationsRef.current = [curtain, ...links.map((link, index) => link.animate(
+    animationsRef.current.push(...links.map((link, index) => link.animate(
       [{ opacity: 0, transform: "translateY(36px) rotate(2deg)" }, { opacity: 1, transform: "translateY(0) rotate(0deg)" }],
       { duration: 600, delay: 110 + index * 45, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" },
-    ))];
-  }, [stopAnimations]);
+    )));
+  }, [lockBody, stopAnimations]);
 
   useEffect(() => {
     if (!menuOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const handleMotionChange = () => {
       if (!reducedMotion.matches) return;
       if (closingRef.current) finishClosing();
       else stopAnimations();
     };
+    const handleResize = () => {
+      if (closingRef.current) finishClosing();
+      else stopAnimations();
+    };
     reducedMotion.addEventListener("change", handleMotionChange);
+    window.addEventListener("resize", handleResize);
     return () => {
-      document.body.style.overflow = previousOverflow;
       reducedMotion.removeEventListener("change", handleMotionChange);
+      window.removeEventListener("resize", handleResize);
     };
   }, [menuOpen, finishClosing, stopAnimations]);
 
-  useEffect(() => () => { closingRef.current = false; stopAnimations(); }, [stopAnimations]);
+  useEffect(() => {
+    const closeForNavigation = () => {
+      if (!dialogRef.current?.open) return;
+      // History navigation can arrive independently of a link inside the menu.
+      navigationRequestRef.current += 1;
+      void closeMenu({ restoreFocus: false });
+    };
+    window.addEventListener("experience:navigation-start", closeForNavigation);
+    return () => window.removeEventListener("experience:navigation-start", closeForNavigation);
+  }, [closeMenu]);
+
+  useEffect(() => () => {
+    navigationRequestRef.current += 1;
+    closingRef.current = false;
+    stopAnimations();
+    releaseBodyLock();
+    resolveCloseRef.current?.();
+    resolveCloseRef.current = null;
+    closePromiseRef.current = null;
+  }, [releaseBodyLock, stopAnimations]);
 
   return (
     <>
@@ -179,11 +296,11 @@ export default function SiteHeader() {
           <span className={styles.railSection}>0{navigation.findIndex((item) => item.href === activeSection) + 1}<span>{navigation.find((item) => item.href === activeSection)?.label}</span></span>
         </div>
       </header>
-      <dialog ref={dialogRef} id="site-menu" className={styles.dialog} aria-label="Site navigation" data-lenis-prevent onClose={finishClosing} onCancel={(event) => { event.preventDefault(); void closeMenu(); }}>
+      <dialog ref={dialogRef} id="site-menu" className={styles.dialog} aria-label="Site navigation" data-lenis-prevent onClose={(event) => { if (!event.currentTarget.open) finishClosing(); }} onCancel={(event) => { event.preventDefault(); navigationRequestRef.current += 1; void closeMenu(); }}>
         <div className={styles.dialogGrid} aria-hidden="true" />
         <div className={styles.dialogTop}>
           <span className={styles.wordmark}>B<span>+</span>S<span className={styles.wordmarkCaption}>Bhagwandas &amp; Sons<br />Construction</span></span>
-          <button type="button" className={styles.close} onClick={() => { void closeMenu(); }} autoFocus>Close <span aria-hidden="true">×</span></button>
+          <button type="button" className={styles.close} onClick={() => { navigationRequestRef.current += 1; void closeMenu(); }} autoFocus>Close <span aria-hidden="true">×</span></button>
         </div>
         <div className={styles.dialogBody}>
           <aside className={styles.menuAside} aria-hidden="true">
@@ -193,7 +310,7 @@ export default function SiteHeader() {
             <span className={styles.asideFoot}>Established 1997 <span>↗</span></span>
           </aside>
           <nav className={styles.menuNav} aria-label="Explore the site">
-            {navigation.map((item, index) => <a data-menu-link href={item.href} key={item.href} aria-current={activeSection === item.href ? "location" : undefined} onClick={() => { void closeMenu(); }}>
+            {navigation.map((item, index) => <a data-menu-link href={item.href} key={item.href} aria-current={activeSection === item.href ? "location" : undefined} onClick={(event) => { void navigateFromMenu(event, item.href); }}>
               <span className={styles.linkNumber}>0{index + 1}</span><span className={styles.linkLabel}>{item.label}<small>{item.note}</small></span><span className={styles.linkArrow} aria-hidden="true">↗</span>
             </a>)}
           </nav>
