@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./themes.css";
 import "lenis/dist/lenis.css";
 import SmoothScroll from "@/components/SmoothScroll";
+import { SiteSettingsProvider } from "@/components/SiteSettings";
+import { SITE_SETTINGS_BOOTSTRAP } from "@/components/site-settings-bootstrap";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,6 +16,13 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0c0d0f",
+};
 
 export const metadata: Metadata = {
   title: "Bhagwandas & Sons Construction | Since 1997",
@@ -40,13 +50,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: SITE_SETTINGS_BOOTSTRAP }} /></head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <SmoothScroll>
+        <SiteSettingsProvider><SmoothScroll>
           {children}
-        </SmoothScroll>
+        </SmoothScroll></SiteSettingsProvider>
       </body>
     </html>
   );

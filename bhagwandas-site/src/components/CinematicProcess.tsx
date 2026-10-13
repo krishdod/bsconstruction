@@ -1,53 +1,61 @@
 "use client";
 
 import Image from "next/image";
+import { fallbackProcess } from "@/lib/fallbackContent";
+import type { ProcessChapter } from "@/lib/siteContent";
+import { imageSource, imageBlur } from "@/lib/imagery";
 import { useEffect, useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./CinematicProcess.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const chapters = [
-  {
-    number: "01",
-    label: "The conversation",
-    title: "Understand your vision.",
-    description: "Talk through your needs, location and priorities.",
-    details: ["Your needs", "Your location", "Your priorities"],
-    image: "/about-1.webp",
-    alt: "Construction team discussing plans together",
-  },
-  {
-    number: "02",
-    label: "The preparation",
-    title: "Plan the work.",
-    description: "Align the scope, materials and schedule before work begins.",
-    details: ["The scope", "The materials", "The schedule"],
-    image: "/project-1.webp",
-    alt: "A building taking shape on a construction site",
-  },
-  {
-    number: "03",
-    label: "The construction",
-    title: "Build with care.",
-    description: "Coordinate the site and stay in touch as the work progresses.",
-    details: ["Site coordination", "Careful work", "Clear communication"],
-    image: "/project-2.webp",
-    alt: "Construction worker beside steel reinforcement",
-  },
-];
-
-export default function CinematicProcess() {
+export default function CinematicProcess({ chapters = fallbackProcess }: { chapters?: ProcessChapter[] }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
     const motion = gsap.matchMedia(section);
-    motion.add("(min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)", () => {
+    motion.add({
+      desktop: "(min-width: 1100px) and (min-height: 700px) and (hover: hover) and (pointer: fine)",
+      animate: "(prefers-reduced-motion: no-preference)",
+    }, (context) => {
+      if (!context.conditions?.animate) return;
       const chapterElements = Array.from(section.querySelectorAll<HTMLElement>("[data-process-chapter]"));
+
+      if (!context.conditions.desktop) {
+        chapterElements.forEach((chapter) => {
+          const image = chapter.querySelector<HTMLElement>("[data-process-mobile-image]");
+          const content = chapter.querySelector<HTMLElement>("[data-process-content]");
+          const number = chapter.querySelector<HTMLElement>("[data-process-number]");
+          const entrance = gsap.timeline({
+            scrollTrigger: { trigger: content ?? chapter, start: "top 92%", once: true },
+          });
+          if (content) entrance.fromTo(content, { y: 26, opacity: 0.75 }, { y: 0, opacity: 1, duration: 0.65, ease: "power2.out" }, 0);
+          if (number) entrance.fromTo(number, { color: "rgba(236, 198, 129, 0)" }, { color: "#ecc681", duration: 0.65 }, 0.12);
+          if (image) {
+            const photograph = image.querySelector("img");
+            const drafting = image.querySelectorAll("[data-process-mobile-drawing] path");
+            const scan = image.querySelector("[data-process-mobile-scan]");
+            const progress = image.querySelector("[data-process-mobile-meter]");
+            const scene = gsap.timeline({
+              defaults: { ease: "none" },
+              scrollTrigger: { trigger: image, start: "top 92%", end: "bottom 40%", scrub: 0.3, invalidateOnRefresh: true },
+            });
+            if (photograph) scene.fromTo(photograph, { scale: 1.12, yPercent: -3 }, { scale: 1, yPercent: 0, duration: 1 }, 0);
+            if (drafting.length) scene.fromTo(drafting, { strokeDashoffset: 1 }, { strokeDashoffset: 0, stagger: 0.035, duration: 0.65 }, 0.1);
+            if (scan) scene.fromTo(scan, { x: 14, opacity: 0.7 }, { x: () => image.clientWidth - 14, opacity: 0, duration: 1 }, 0);
+            if (progress) scene.fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: 1, transformOrigin: "left" }, 0);
+          }
+        });
+        return;
+      }
+
       const scenes = Array.from(section.querySelectorAll<HTMLElement>("[data-process-scene]"));
       const narrative = section.querySelector<HTMLElement>("[data-process-narrative]");
       const rail = section.querySelector<HTMLElement>("[data-process-progress]");
@@ -101,7 +109,7 @@ export default function CinematicProcess() {
     });
 
     return () => motion.revert();
-  }, []);
+  }, [chapters]);
 
   return (
     <section ref={sectionRef} id="process" className={styles.section} aria-labelledby="process-title">
@@ -119,7 +127,7 @@ export default function CinematicProcess() {
             <div className={styles.visualFrame}>
               {chapters.map((chapter, index) => (
                 <figure className={styles.scene} data-process-scene key={chapter.number} style={{ zIndex: index + 1 }}>
-                  <Image src={chapter.image} alt="" fill sizes="(max-height: 619px) 1px, (min-width: 1400px) 600px, 44vw" className={styles.sceneImage} />
+                  <Image src={imageSource(chapter.image)} placeholder="blur" blurDataURL={imageBlur(chapter.image)} alt="" fill sizes="(min-width: 1400px) 600px, 44vw" className={styles.sceneImage} />
                   <div className={styles.sceneShade} />
                   <figcaption className={styles.sceneCaption}>
                     <span className={styles.sceneNumber}>{chapter.number}</span>
@@ -167,10 +175,25 @@ export default function CinematicProcess() {
           </div>
 
           <ol className={styles.chapters}>
-            {chapters.map((chapter) => (
+            {chapters.map((chapter, index) => (
               <li className={styles.chapter} data-process-chapter key={chapter.number}>
-                <div className={styles.mobileImage}>
-                  <Image src={chapter.image} alt={chapter.alt} fill sizes="(max-width: 599px) calc(100vw - 48px), (max-width: 899px) calc(47vw - 62px), (max-height: 619px) and (min-width: 1400px) 590px, (max-height: 619px) calc(47vw - 62px), 1px" />
+                <div className={styles.mobileImage} data-process-mobile-image>
+                  <Image src={imageSource(chapter.image)} placeholder="blur" blurDataURL={imageBlur(chapter.image)} alt={chapter.alt} fill sizes="(max-width: 599px) 90vw, (max-width: 1399px) 44vw, 590px" />
+                  <div className={styles.mobileImageShade} aria-hidden="true" />
+                  <div className={styles.mobileImageHeading} aria-hidden="true"><span>B+S / Field notes</span><span>{chapter.number} / 03</span></div>
+                  <svg className={styles.mobileDrafting} viewBox="0 0 420 280" fill="none" aria-hidden="true">
+                    <g className={styles.mobileDrawingGuides}>
+                      <path d="M18 56V18h38M364 18h38v38M18 224v38h38M364 262h38v-38M32 243h356M32 238v10M388 238v10M388 64v162M383 64h10M383 226h10" />
+                      <path d="M80 239v8M136 239v8M192 239v8M248 239v8M304 239v8M360 239v8" />
+                    </g>
+                    <g className={styles.mobileDrawingLines} data-process-mobile-drawing>
+                      <path pathLength={1} d="m228 196 64-37 76 44-64 37-76-44Zm0 0v9l76 44 64-37v-9M304 240v9" />
+                      {index > 0 && <path pathLength={1} d="M242 190v-67l50-29 62 36v67M242 123l62 36 50-29M304 159v73M242 157l62 36 50-29" />}
+                      {index > 1 && <path pathLength={1} d="m234 122 58-34 70 41-58 34-70-41ZM254 154v22l14 8v-22l-14-8Zm27 16v22l14 8v-22l-14-8Zm34 15v22l14-8v-22l-14 8Z" />}
+                    </g>
+                  </svg>
+                  <span className={styles.mobileScan} data-process-mobile-scan aria-hidden="true" />
+                  <span className={styles.mobileMeter} aria-hidden="true"><b data-process-mobile-meter /></span>
                 </div>
                 <div className={styles.chapterContent} data-process-content>
                   <div className={styles.chapterTop}>
@@ -179,9 +202,9 @@ export default function CinematicProcess() {
                   </div>
                   <h3 className={styles.chapterTitle}>{chapter.title}</h3>
                   <p className={styles.chapterDescription}>{chapter.description}</p>
-                  <ul className={styles.details} aria-label={`Focus of stage ${chapter.number}`}>
-                    {chapter.details.map((detail) => <li key={detail}><span aria-hidden="true">+</span>{detail}</li>)}
-                  </ul>
+                  <motion.ul className={styles.details} aria-label={`Focus of stage ${chapter.number}`} initial="rest" whileInView="visible" viewport={{ once: true, amount: 0.3 }} variants={{ rest: {}, visible: { transition: { staggerChildren: reduce ? 0 : 0.08 } } }}>
+                    {chapter.details.map((detail) => <motion.li key={detail} variants={{ rest: { y: reduce ? 0 : 10 }, visible: { y: 0, transition: { duration: reduce ? 0 : 0.45 } } }}><span aria-hidden="true">+</span>{detail}</motion.li>)}
+                  </motion.ul>
                 </div>
               </li>
             ))}

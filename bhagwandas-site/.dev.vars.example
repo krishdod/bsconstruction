@@ -1,0 +1,4 @@
+# Copy to .dev.vars only when testing Pages Functions with Wrangler locally.
+RESEND_API_KEY=
+CONTACT_FROM_EMAIL=
+CONTACT_TO_EMAIL=krishdodiya0212@gmail.com

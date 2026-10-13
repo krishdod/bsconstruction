@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { imageSource } from "@/lib/imagery";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const videoPreference = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
 
@@ -18,20 +19,47 @@ function shouldLoadVideo() {
 
 export default function HeroVideo() {
   const allowVideo = useSyncExternalStore(subscribeToVideoPreference, shouldLoadVideo, () => false);
-  const [paused, setPaused] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const pausedByUser = useRef(false);
+
+  const attachVideo = useCallback((video: HTMLVideoElement | null) => {
+    videoRef.current = video;
+    setIsPlaying(false);
+  }, []);
+
+  const playVideo = useCallback((video: HTMLVideoElement) => {
+    void video.play().catch(() => {
+      if (videoRef.current === video) {
+        setIsPlaying(!video.paused && !video.ended && !video.error);
+      }
+    });
+  }, []);
+
+  const togglePlayback = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (!video.paused && !video.ended) {
+      pausedByUser.current = true;
+      video.pause();
+    } else {
+      pausedByUser.current = false;
+      // Keep this call in the click handler for browsers requiring a user gesture.
+      playVideo(video);
+    }
+  };
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     const updatePlayback = (visible: boolean) => {
-      if (visible && !paused && !document.hidden) {
-        void video.play().catch(() => { /* Keep the poster if autoplay is unavailable. */ });
+      if (visible && !pausedByUser.current && !document.hidden) {
+        playVideo(video);
       } else {
         video.pause();
       }
     };
-    let visible = true;
+    let visible = false;
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       updatePlayback(visible);
@@ -39,28 +67,45 @@ export default function HeroVideo() {
     const handleVisibility = () => updatePlayback(visible);
     observer.observe(video);
     document.addEventListener("visibilitychange", handleVisibility);
-    updatePlayback(visible);
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
       video.pause();
     };
-  }, [allowVideo, paused]);
+  }, [allowVideo, playVideo]);
 
   return (
     <>
       <div className="hero-media" aria-hidden="true">
         <div className="hero-camera">
-        <Image src="/hero-bg.webp" alt="" fill sizes="100vw" priority className="hero-poster" />
-        {allowVideo && (
-          <video ref={videoRef} className="hero-video" autoPlay muted loop playsInline preload="none" poster="/hero-bg.webp" aria-hidden="true">
-            <source src="/hero-video.mp4" type="video/mp4" />
-          </video>
-        )}
+          <Image src={imageSource("/hero-bg.webp")} placeholder="blur" alt="" fill sizes="100vw" preload className="hero-poster" />
+          {allowVideo && (
+            <video
+              ref={attachVideo}
+              className="hero-video"
+              muted
+              loop
+              playsInline
+              preload="none"
+              poster="/hero-bg.webp"
+              aria-hidden="true"
+              onPlay={(event) => {
+                if (pausedByUser.current || document.hidden) {
+                  event.currentTarget.pause();
+                  return;
+                }
+                setIsPlaying(true);
+              }}
+              onPause={() => setIsPlaying(false)}
+              onError={() => setIsPlaying(false)}
+            >
+              <source src="/hero-video.mp4" type="video/mp4" onError={() => setIsPlaying(false)} />
+            </video>
+          )}
         </div>
       </div>
       {allowVideo && (
-          <button className="video-toggle" type="button" aria-label={paused ? "Play background video" : "Pause background video"} onClick={() => setPaused(!paused)}><span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span> {paused ? "Play video" : "Pause video"}</button>
+        <button className="video-toggle" type="button" aria-label={isPlaying ? "Pause background video" : "Play background video"} onClick={togglePlayback}><span aria-hidden="true">{isPlaying ? "Ⅱ" : "▶"}</span> {isPlaying ? "Pause video" : "Play video"}</button>
       )}
     </>
   );

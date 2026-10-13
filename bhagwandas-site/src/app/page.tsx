@@ -1,12 +1,18 @@
 import Image from "next/image";
 import SiteHeader from "@/components/SiteHeader";
 import HeroVideo from "@/components/HeroVideo";
+import HeroCopy from "@/components/HeroCopy";
+import { getSiteContent } from "@/lib/siteContent";
+import { imageSource, imageBlur } from "@/lib/imagery";
 import ContactForm from "@/components/ContactForm";
 import CopyrightYear from "@/components/CopyrightYear";
 import ExperienceMotion from "@/components/ExperienceMotion";
 import PrinciplesMarquee from "@/components/PrinciplesMarquee";
 import CinematicScroll from "@/components/CinematicScroll";
 import CinematicProcess from "@/components/CinematicProcess";
+import SignatureStructure from "@/components/SignatureStructure";
+import ConstructionLens from "@/components/ConstructionLens";
+import serviceStyles from "./services.module.css";
 
 const services = [
   { number: "01", title: "General contracting", description: "Careful coordination of the people, materials and work that bring your building plans to life." },
@@ -14,21 +20,15 @@ const services = [
   { number: "03", title: "Interior finishing", description: "Attention to the details, materials and finishes that make a space feel complete." },
 ];
 
-// Describe the existing imagery rather than claiming unverified completed projects.
-const gallery = [
-  { title: "From the ground up", label: "Construction", image: "/hero-bg.webp", alt: "Tower cranes above a building under construction" },
-  { title: "Every detail matters", label: "Site work", image: "/project-2.webp", alt: "Construction worker beside steel reinforcement" },
-  { title: "Working together", label: "Coordination", image: "/about-2.webp", alt: "Construction professionals reviewing work on site" },
-];
-
-export default function Home() {
+export default async function Home() {
+  const content = await getSiteContent();
   return (
     <>
       <a href="#main-content" className="skip-link">Skip to content</a>
       <SiteHeader />
       <ExperienceMotion />
       <CinematicScroll />
-      <main id="main-content" tabIndex={-1}>
+      <main lang="en" id="main-content" tabIndex={-1}>
         <div id="home" className="hero-sequence">
         <section className="hero" aria-labelledby="hero-title">
           <HeroVideo />
@@ -36,18 +36,7 @@ export default function Home() {
           <div className="hero-grid" aria-hidden="true" />
           <div className="hero-crosshair hero-crosshair-one" aria-hidden="true" />
           <div className="hero-crosshair hero-crosshair-two" aria-hidden="true" />
-          <div className="hero-content page-width">
-            <p className="eyebrow hero-eyebrow"><span className="status-dot" aria-hidden="true" /> Bhagwandas &amp; Sons Construction</p>
-            <h1 id="hero-title"><span className="hero-line"><span>Experts</span></span><span className="hero-line"><span>since <em>1997.</em></span></span></h1>
-            <div className="hero-bottom">
-              <div>
-                <p className="hero-description">Construction management, general contracting and a commitment to doing things well.</p>
-                <a className="button button-primary" href="#contact">Discuss your project <span aria-hidden="true">↗</span></a>
-              </div>
-              <div className="hero-signature" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none"><circle cx="90" cy="90" r="76" /><circle cx="90" cy="90" r="60" strokeDasharray="2 8" /><path d="M90 0v180M0 90h180M47 127V68l43-25 43 25v59H47Z" /><path d="m47 68 43 24 43-24M90 92v35M67 80v47M113 80v47" /></svg><span>Precision.<br />Purpose.<br />Progress.</span></div>
-              <a className="scroll-link" href="#solutions">Scroll to explore <span aria-hidden="true">↓</span></a>
-            </div>
-          </div>
+          <HeroCopy signature={<div className="hero-signature" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none"><circle cx="90" cy="90" r="76" /><circle cx="90" cy="90" r="60" strokeDasharray="2 8" /><path d="M90 0v180M0 90h180M47 127V68l43-25 43 25v59H47Z" /><path d="m47 68 43 24 43-24M90 92v35M67 80v47M113 80v47" /></svg><span>Precision.<br />Purpose.<br />Progress.</span></div>} />
         </section>
         </div>
 
@@ -61,41 +50,42 @@ export default function Home() {
                 <h2 id="solutions-title" data-reveal>Quality is our standard.<br /><span className="text-muted">In everything we build.</span></h2>
                 <p className="section-copy" data-reveal>Bhagwandas &amp; Sons began in 1997 with interior finishing. Today, our work brings together general contracting and construction management, with the same care for craftsmanship and detail.</p>
               </div>
-              <div className="section-image story-image" data-reveal="image">
-                <Image src="/project-1.webp" alt="A building taking shape on a construction site" fill sizes="(max-width: 767px) 100vw, 50vw" data-parallax />
-                <span className="image-caption">A vision. Taking shape.</span>
-              </div>
+              <ConstructionLens />
             </div>
-            <div className="service-grid">
+            <div className={serviceStyles.register}>
+              <div className={serviceStyles.registerHeading} aria-hidden="true"><span>Our capabilities</span><span>From plan to finishing detail</span></div>
               {services.map((service) => (
-                <article className="service-card" key={service.number} data-reveal="card">
-                  <span className="service-number">{service.number}</span>
-                  <span className="service-arrow" aria-hidden="true">↗</span>
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
+                <article key={service.number} data-reveal="card">
+                  <a className={serviceStyles.row} href="#contact" aria-label={`Discuss ${service.title.toLowerCase()}`}>
+                    <span className={serviceStyles.number} aria-hidden="true">{service.number}</span>
+                    <h3>{service.title}</h3>
+                    <p>{service.description}</p>
+                    <span className={serviceStyles.arrow} aria-hidden="true">↗</span>
+                  </a>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        <CinematicProcess />
+        <CinematicProcess chapters={content.process} />
 
         <section id="projects" className="section section-light" aria-labelledby="projects-title">
           <div className="page-width">
             <div className="section-heading">
               <div><p className="eyebrow" data-reveal><span className="section-index">03 /</span> Construction in focus</p><h2 id="projects-title" data-reveal>The work behind<br /><span className="text-muted">every building.</span></h2></div>
-              <p className="section-copy" data-reveal>Explore construction, site coordination and the details that bring a building together.</p>
+              <p className="section-copy" data-reveal>Visual studies in construction, materials and interior finishing. A closer look at how buildings take shape.</p>
             </div>
             <div className="project-grid cinematic-gallery">
-              {gallery.map((item, index) => (
+              {content.projects.map((item, index) => (
                 <div className="project-scene" key={item.title}>
                 <div className="project-marker" aria-hidden="true" />
                 <figure className="project-card" data-project-scene>
                   <div className="project-surface">
-                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 899px) 100vw, 95vw" />
+                  <Image src={imageSource(item.image)} placeholder="blur" blurDataURL={imageBlur(item.image)} alt={item.alt} fill sizes="(max-width: 899px) 100vw, (max-height: 719px) 33vw, (hover: none) 33vw, (pointer: coarse) 33vw, (min-width: 1400px) 1280px, calc(100vw - 96px)" style={{ objectPosition: item.position }} />
                   <div className="project-shade" />
-                  <span className="project-frame-number" aria-hidden="true">0{index + 1}<span> / 03</span></span>
+                  <span className="project-frame-number" aria-hidden="true">0{index + 1}<span> / {String(content.projects.length).padStart(2, "0")}</span></span>
+                  <span className="project-study-label" aria-hidden="true">Visual study</span>
                   <figcaption><p className="eyebrow">{item.label}</p><h3>{item.title}</h3><span className="project-caption-line" aria-hidden="true" /></figcaption>
                   </div>
                 </figure>
@@ -121,15 +111,13 @@ export default function Home() {
               <a className="text-link" href="#contact">Get to know us <span aria-hidden="true">↗</span></a>
             </div>
             <div className="section-image about-image" data-reveal="image">
-              <Image src="/about-2.webp" alt="Two construction professionals working together on site" fill sizes="(max-width: 767px) 100vw, 50vw" data-parallax />
+              <Image src={imageSource("/about-2.webp")} placeholder="blur" alt="Two construction professionals working together on site" fill sizes="(max-width: 899px) 100vw, 50vw" data-parallax />
               <div className="experience-note"><span>Since</span><strong>1997</strong></div>
             </div>
           </div>
         </section>
 
-        <section className="vision-section" aria-labelledby="vision-title">
-          <div className="vision-orbit" aria-hidden="true" /><div className="page-width"><p className="eyebrow" data-reveal>Always looking ahead</p><h2 id="vision-title">Go beyond<br /><span className="vision-outline">the expected.<span className="vision-fill" aria-hidden="true">the expected.</span></span></h2><a href="#contact" className="button button-dark">Let&apos;s get started <span aria-hidden="true">↗</span></a></div>
-        </section>
+        <SignatureStructure />
 
         <section id="contact" className="section section-dark" aria-labelledby="contact-title">
           <div className="page-width contact-layout">
@@ -143,8 +131,8 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="footer">
-        <div className="page-width footer-inner"><p>© <CopyrightYear /> Bhagwandas &amp; Sons Construction</p><a href="#home">Back to top <span aria-hidden="true">↑</span></a></div>
+      <footer className="footer" lang="en">
+        <div className="page-width footer-inner"><p>© <CopyrightYear /> Bhagwandas &amp; Sons Construction</p><a className="developer-credit" href="https://krish-portfolio-one.vercel.app/" target="_blank" rel="noopener noreferrer">Concept &amp; code by Krish <span aria-hidden="true">↗</span></a><a href="#home">Back to top <span aria-hidden="true">↑</span></a></div>
       </footer>
     </>
   );
