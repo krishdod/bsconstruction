@@ -23,6 +23,7 @@ type SiteConfig = {
     brochurePdfUrl: string;
     brochureIsSample: boolean;
   };
+  demoContact: Record<SiteLanguage, { address: string; businessHours: string }>;
   credits: {
     showDeveloperCredit: boolean;
     developerName: string;
@@ -57,6 +58,11 @@ export const siteConfig: SiteConfig = {
     registration: null,
     brochurePdfUrl: "/company-profile.pdf",
     brochureIsSample: true,
+  },
+  // Display examples only in demo mode; these are not the company's contact details.
+  demoContact: {
+    en: { address: "Ahmedabad, GJ (Sample)", businessHours: "Mon – Sat · 9:30 AM – 6:30 PM (Sample)" },
+    hi: { address: "अहमदाबाद, गुजरात (नमूना)", businessHours: "सोम – शनि · सुबह 9:30 – शाम 6:30 (नमूना)" },
   },
   credits: {
     showDeveloperCredit: true,

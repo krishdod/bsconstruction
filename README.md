@@ -36,9 +36,9 @@ Business identity, contact details, English/Hindi branding, company copy, brochu
 
 Hero, service and conversation CTAs open the accessible project inquiry drawer. A service card preselects its service without erasing an existing draft. The drawer supports keyboard dismissal, focus return, phone-sized screens and English/Hindi validation. The inquiry requires name, phone and a message; email, location, area and budget are optional.
 
-Project cards expose Location, Scope, Scale and Status. Current photographs are labelled illustrative studies, and unknown location/scale values remain unspecified. Approved projects can be entered through the bundled content layer or optional Sanity CMS.
+Project cards expose Location, Scope, Scale and Status. Current photographs are labelled illustrative studies, with explicitly labelled sample locations and scales. Missing metadata in CMS projects is omitted. Approved projects can be entered through the bundled content layer or optional Sanity CMS.
 
-A **[two-page sample company profile](bhagwandas-site/public/company-profile.pdf)** is available from About, Contact and command-palette quick actions. Replace it with the client's approved PDF before handover. Direct phone and Google Maps links appear once their verified configuration is supplied. Demo mode shows the empty business slots; client mode omits missing fields.
+A **[two-page sample company profile](bhagwandas-site/public/company-profile.pdf)** is available from About, Contact and command-palette quick actions. Replace it with the client's approved PDF before handover. Direct phone and Google Maps links appear once their verified configuration is supplied. Demo mode shows separate, labelled sample office and business hours; client mode hides these examples and omits missing fields. Real contact settings remain unset.
 
 [Client handover guide](bhagwandas-site/docs/HANDOVER.md) · [Photo replacement guide](bhagwandas-site/raw-images/README.md)
 

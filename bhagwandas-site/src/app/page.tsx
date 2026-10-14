@@ -93,10 +93,10 @@ export default async function Home() {
                   <span className="project-study-label" aria-hidden="true">{item.isConcept !== false ? "Visual study" : "Project"}</span>
                   <figcaption><p className="eyebrow">{item.label}</p><h3>{item.title}</h3><span className="project-caption-line" aria-hidden="true" />
                     <div className="project-specification"><p>{item.isConcept !== false ? "Sample specification / illustrative imagery" : "Project specification"}</p><dl>
-                      <div><dt>Location</dt><dd>{item.spec?.location || "Not specified"}</dd></div>
+                      {item.spec?.location && <div><dt>Location</dt><dd>{item.spec.location}</dd></div>}
                       <div><dt>Scope</dt><dd>{item.spec?.scope || item.label}</dd></div>
-                      <div><dt>Scale</dt><dd>{item.spec?.scale || "Not specified"}</dd></div>
-                      <div><dt>Status</dt><dd>{item.spec?.status || (item.isConcept !== false ? "Illustrative study" : "Not specified")}</dd></div>
+                      {item.spec?.scale && <div><dt>Scale</dt><dd>{item.spec.scale}</dd></div>}
+                      {(item.spec?.status || item.isConcept !== false) && <div><dt>Status</dt><dd>{item.spec?.status || "Illustrative study"}</dd></div>}
                     </dl></div>
                   </figcaption>
                   </div>

@@ -60,5 +60,5 @@ test("invalid CMS project specifications preserve the complete bundled collectio
   assert.deepEqual(result, content);
   assert.equal(result.process.length, 3);
   assert.ok(result.projects.every((project) => project.isConcept && project.spec?.status === "Illustrative study"));
-  assert.ok(result.projects.every((project) => !project.spec?.location && !project.spec?.scale));
+  assert.ok(result.projects.every((project) => project.spec?.location?.endsWith("(Sample)") && project.spec?.scale?.endsWith("(Sample)")));
 });

@@ -299,7 +299,7 @@ export default function SiteHeader() {
       <header ref={headerRef} className={styles.header} lang={language} data-collapsed={collapsed}>
         <div ref={expandedRef} className={styles.expanded} inert={collapsed} aria-hidden={collapsed || undefined}>
           <a ref={brandRef} className={styles.brand} href="#home" lang={language} aria-label={`${brand.fullName} ${hindi ? "मुख्य पृष्ठ" : "home"}`}>
-            <Image src={siteConfig.brand.logoPath} alt="" width={52} height={78} className={styles.mark} unoptimized />
+            <Image src={siteConfig.brand.logoPath} alt="" width={52} height={78} className={styles.mark} loading="eager" unoptimized />
             <span>{brand.name}{" "}<small>{brand.suffix}</small></span>
           </a>
           <nav className={styles.desktopNav} aria-label="Main navigation">
