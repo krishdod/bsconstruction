@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { siteConfig } from "@/config/site.config";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -243,7 +244,7 @@ export default function ExperienceMotion() {
       <div ref={introRef} className="intro-screen" aria-hidden="true" style={{ display: "none" }}>
         <div className="intro-grid" aria-hidden="true" />
         <div className="intro-scanline" aria-hidden="true" />
-        <span className="intro-coordinate" aria-hidden="true">EST. 1997 / BUILT TO LAST</span>
+        <span className="intro-coordinate" aria-hidden="true">EST. {siteConfig.brand.establishedYear} / BUILT TO LAST</span>
         <div className="intro-content">
           <p className="intro-kicker">Craft · Structure · Precision</p>
           <div className="intro-orbit" aria-hidden="true">
@@ -260,12 +261,12 @@ export default function ExperienceMotion() {
                 <path data-intro-line pathLength={1} strokeDasharray="1" d="M144 111H168M144 130H168M144 149H168M144 168H168" />
               </g>
               <path d="M30 57V179M25 57H35M25 179H35M55 207H181M55 202V212M181 202V212" stroke="currentColor" strokeOpacity="0.4" />
-              <text x="30" y="46" fill="currentColor" fontSize="7" letterSpacing="2" textAnchor="middle">B+S</text>
+              <text x="30" y="46" fill="currentColor" fontSize="7" letterSpacing="2" textAnchor="middle">{siteConfig.brand.shortCode}</text>
             </svg>
           </div>
-          <div className="intro-wordmark"><span>Bhagwandas</span><small>&amp; Sons Construction</small></div>
+          <div className="intro-wordmark"><span>{siteConfig.brand.name}</span><small>{siteConfig.brand.suffix}</small></div>
           <div className="intro-rule" aria-hidden="true"><span className="intro-rule-fill" /></div>
-          <p className="intro-caption">Building with purpose since 1997.</p>
+          <p className="intro-caption">Building with purpose since {siteConfig.brand.establishedYear}.</p>
         </div>
         <button type="button" className="intro-skip" onClick={() => skipRef.current?.()}>Skip intro <span aria-hidden="true">↗</span></button>
       </div>

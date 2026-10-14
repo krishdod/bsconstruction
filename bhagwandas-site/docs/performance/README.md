@@ -15,3 +15,5 @@ npx lighthouse http://127.0.0.1:3004/ --preset=desktop --chrome-flags="--headles
 ```
 
 On Windows, set `CHROME_PATH` to your Chrome installation if discovery fails. Run the audits with builds and other heavy tasks stopped. Lighthouse is a development dependency; it does not ship to visitors.
+
+`handover-accessibility.json` records the later commercial revision's default-page accessibility audit (100). The performance figures above remain the earlier baseline from commit `da932f0`; they have not been re-labelled as measurements of the later drawer revision.

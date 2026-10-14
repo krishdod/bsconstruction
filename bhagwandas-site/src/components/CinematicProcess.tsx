@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { fallbackProcess } from "@/lib/fallbackContent";
 import type { ProcessChapter } from "@/lib/siteContent";
+import { siteConfig } from "@/config/site.config";
 import { imageSource, imageBlur } from "@/lib/imagery";
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -136,7 +137,7 @@ export default function CinematicProcess({ chapters = fallbackProcess }: { chapt
                 </figure>
               ))}
 
-              <div className={styles.visualTop}><span>B+S / The process</span><span>01 — 03</span></div>
+              <div className={styles.visualTop}><span>{siteConfig.brand.shortCode} / The process</span><span>01 — 03</span></div>
               <span className={`${styles.corner} ${styles.cornerTop}`} />
               <span className={`${styles.corner} ${styles.cornerBottom}`} />
 
@@ -180,7 +181,7 @@ export default function CinematicProcess({ chapters = fallbackProcess }: { chapt
                 <div className={styles.mobileImage} data-process-mobile-image>
                   <Image src={imageSource(chapter.image)} placeholder="blur" blurDataURL={imageBlur(chapter.image)} alt={chapter.alt} fill sizes="(max-width: 599px) 90vw, (max-width: 1399px) 44vw, 590px" />
                   <div className={styles.mobileImageShade} aria-hidden="true" />
-                  <div className={styles.mobileImageHeading} aria-hidden="true"><span>B+S / Field notes</span><span>{chapter.number} / 03</span></div>
+                  <div className={styles.mobileImageHeading} aria-hidden="true"><span>{siteConfig.brand.shortCode} / Field notes</span><span>{chapter.number} / 03</span></div>
                   <svg className={styles.mobileDrafting} viewBox="0 0 420 280" fill="none" aria-hidden="true">
                     <g className={styles.mobileDrawingGuides}>
                       <path d="M18 56V18h38M364 18h38v38M18 224v38h38M364 262h38v-38M32 243h356M32 238v10M388 238v10M388 64v162M383 64h10M383 226h10" />

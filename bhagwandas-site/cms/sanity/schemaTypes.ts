@@ -12,6 +12,20 @@ export const schemaTypes = [
       { name: "label", title: "Category", type: "string" },
       ...imageFields,
       { name: "position", title: "Image position (e.g. 50% 50%)", type: "string", initialValue: "50% 50%" },
+      {
+        name: "isConcept", title: "Illustrative / concept study", type: "boolean", initialValue: true,
+        description: "Keep enabled for sample photos. Disable only for a verified company project with publication permission.",
+      },
+      {
+        name: "spec", title: "Project specifications", type: "object",
+        description: "Optional. Use verified client details; leave unknown location and floor area empty. Maximum 100 characters per field.",
+        fields: [
+          { name: "location", title: "Location", type: "string" },
+          { name: "scope", title: "Scope", type: "string" },
+          { name: "scale", title: "Scale / area", type: "string" },
+          { name: "status", title: "Status", type: "string" },
+        ],
+      },
     ],
   },
   {

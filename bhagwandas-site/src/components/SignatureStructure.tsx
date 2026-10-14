@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { siteConfig } from "@/config/site.config";
+import InquiryLink from "./InquiryLink";
 import styles from "./SignatureStructure.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -83,11 +85,11 @@ export default function SignatureStructure() {
           <p className={styles.eyebrow}><span aria-hidden="true">✳</span> Always looking ahead</p>
           <h2 id="vision-title" className={styles.title}><span>Go beyond</span><span>the expected.</span></h2>
           <p className={styles.statement}>Every part matters.<br />From the ground up.</p>
-          <a href="#contact" className={styles.cta}>Let&apos;s get started <span aria-hidden="true">↗</span></a>
+          <InquiryLink className={styles.cta}>Let&apos;s get started <span aria-hidden="true">↗</span></InquiryLink>
         </div>
 
         <figure className={styles.drawing} id={drawingId} data-signature-drawing>
-          <div className={styles.drawingHeading}><span>B+S / Architectural study</span><span>Form. Framework. Finish.</span></div>
+          <div className={styles.drawingHeading}><span>{siteConfig.brand.shortCode} / Architectural study</span><span>Form. Framework. Finish.</span></div>
           <div className={styles.assemblyGuide} aria-hidden="true">
             {["Foundation", "Framework", "Finish"].map((stage, index) => (
               <div className={styles.assemblyStage} key={stage}><span>0{index + 1} / {stage}</span><i><b data-signature-stage /></i></div>

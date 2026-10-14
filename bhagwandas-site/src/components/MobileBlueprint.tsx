@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { siteConfig } from "@/config/site.config";
 import styles from "./MobileBlueprint.module.css";
 
 export default function MobileBlueprint() {
@@ -35,7 +36,7 @@ export default function MobileBlueprint() {
 
   return (
     <div ref={studyRef} className={styles.study} data-mobile-blueprint aria-hidden="true">
-      <div className={styles.heading} data-mobile-blueprint-caption><span>B+S / Architectural study</span><span>01</span></div>
+      <div className={styles.heading} data-mobile-blueprint-caption><span>{siteConfig.brand.shortCode} / Architectural study</span><span>01</span></div>
       <svg className={styles.drawing} viewBox="0 0 320 270" fill="none">
         <g className={styles.guides}>
           <circle cx="157" cy="143" r="116" strokeDasharray="2 7" />
@@ -58,7 +59,7 @@ export default function MobileBlueprint() {
           <path data-mobile-blueprint-line pathLength={1} d="m107 75 38-22 43 25-38 22-43-25Z" />
         </g>
       </svg>
-      <div className={styles.caption} data-mobile-blueprint-caption><span>From the ground up.</span><i /><span>Est. 1997</span></div>
+      <div className={styles.caption} data-mobile-blueprint-caption><span>From the ground up.</span><i /><span>Est. {siteConfig.brand.establishedYear}</span></div>
     </div>
   );
 }

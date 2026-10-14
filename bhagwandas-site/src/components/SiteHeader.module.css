@@ -145,7 +145,7 @@
 .desktopNav { gap: clamp(14px, 1.5vw, 24px); }
 .desktopSettings { flex-shrink: 0; }
 .menuSettings { display: flex; justify-content: flex-end; padding-block: 12px 20px; }
-@media (max-width: 1279px) { .desktopSettings { display: none !important; } }
+
 @media (max-width: 767px) {
   .header, .expanded { height: 66px; }
   .mark { width: 44px; height: 66px; }
@@ -155,3 +155,9 @@
   .menuSettings { justify-content: flex-start; }
 }
 @media (max-width: 359px) { .brand { font-size: 12px; gap: 7px; } .mark { width: 40px; height: 60px; } }
+
+@media (max-width: 1079px) { .expanded { gap: 16px; padding-inline-end: 190px; } }
+@media (max-width: 767px) { .expanded { padding-inline-end: 112px; } }
+@media (max-width: 599px) { .brand > span { display: none; } .brand { gap: 0; } }
+@media (max-width: 480px) { .expanded { gap: 10px; padding-inline-end: 66px; } .desktopSettings { margin-left: auto; } .desktopSettings > button:last-child { display: none; } }
+.brand > span { max-width: 240px; overflow-wrap: anywhere; white-space: normal; }

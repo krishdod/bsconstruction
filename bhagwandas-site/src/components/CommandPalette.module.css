@@ -31,3 +31,5 @@
 }
 @media (max-height: 600px) and (min-width: 600px) { .dialog { inset-block-start: 16px; max-height: calc(100dvh - 32px); } .top { min-height: 64px; } }
 @media (prefers-reduced-motion: reduce) { .dialog[open] { animation: none; } }
+
+.sample { display: block; margin-top: 4px; font: 9px/1.4 var(--font-geist-mono),monospace; color: var(--text-secondary); }
