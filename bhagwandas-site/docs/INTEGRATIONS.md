@@ -4,7 +4,7 @@ The frontend stays a static export. CMS content is resolved at build time. Email
 
 ## Contact delivery
 
-The form uses React Hook Form and Zod. `functions/api/contact.ts` handles POST requests to `/api/contact`; `public/_routes.json` restricts Functions routing to that endpoint so static traffic stays static.
+The bilingual project inquiry drawer uses React Hook Form and Zod. Name, phone and message are required; email, area, budget and location are optional. A phone-led enquiry without an email omits the provider reply-to field. `functions/api/contact.ts` handles POST requests to `/api/contact`; `public/_routes.json` restricts Functions routing to that endpoint so static traffic stays static.
 
 To enable sending:
 
@@ -23,6 +23,10 @@ Server checks include a 12KiB streamed body cap, origin/content-type checks, sha
 `npm run dev` and a plain static server do not execute Cloudflare Pages Functions. They still demonstrate validation and the email-draft fallback. To test the real Function locally, install the official Wrangler CLI, copy `.dev.vars.example` to ignored `.dev.vars`, build, then run `npx wrangler pages dev out`. Use test provider mocks for automated checks; the test suite never sends email.
 
 See [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/) and [environment variables and secrets](https://developers.cloudflare.com/pages/functions/bindings/#environment-variables).
+
+## WhatsApp
+
+Set `siteConfig.contact.whatsappNumber` to the verified business number with its country code. The action opens WhatsApp with the visitor's current brief encoded in the URL; it does not send automatically. With no valid number, the action is disabled and a bilingual explanation is shown.
 
 ## CMS
 

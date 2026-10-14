@@ -13,7 +13,26 @@
 .spinner { width: 15px; height: 15px; border: 1px solid #17171750; border-top-color: #171717; border-radius: 50%; animation: contact-spin .8s linear infinite; }
 @keyframes contact-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+@media (max-width: 400px) { .pill span { padding-inline: 12px; font-size: 11px; } .actions > * { flex-basis: 100%; } }
+:global([data-theme="light"]) .form:global(.contact-form) { background: transparent; border: 0; }
+:global([data-theme="light"]) .pill input:checked + span { background: #79500f0b; }
 :global([data-theme="light"]) .notice { color: var(--text-primary); border-color: var(--border-subtle); background: #79500f08; }
 :global([data-theme="light"]) .error { color: #a62c1d; }
 :global([data-theme="light"]) .invalid { border-color: #a62c1d !important; }
 :global([data-theme="light"]) .dismiss { color: var(--text-primary); }
+.form:global(.contact-form) { position: relative; padding: 0; border: 0; background: transparent; }
+.services { min-width: 0; margin: 0 0 24px; padding: 0; border: 0; }
+.services legend { margin-bottom: 12px; color: var(--text-primary); font-size: 13px; line-height: 1.5; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { position: relative; display: flex; min-width: 0; cursor: pointer; }
+.pill input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pill span { display: flex; align-items: center; min-height: 44px; padding: 10px 14px; border: 1px solid var(--border-subtle); border-radius: 22px; color: var(--text-secondary); font-size: 12px; line-height: 1.5; transition: color .2s, background .2s, border-color .2s; }
+.pill input:checked + span { background: #ecc68112; border-color: var(--accent); color: var(--accent); }
+.pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.qualifier { color: var(--text-secondary); font-weight: 400; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.actions > * { flex: 1 1 190px; }
+.whatsapp { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-width: 0; min-height: 56px; padding: 14px 18px; border: 1px solid var(--border-subtle); border-radius: 3px; background: transparent; color: var(--text-primary); font-size: 13px; line-height: 1.5; text-decoration: none; }
+.whatsapp:hover { border-color: var(--accent); }
+.whatsapp:disabled { opacity: .6; cursor: not-allowed; }
+.whatsappHelp { margin-top: 10px; }

@@ -367,3 +367,19 @@ main :is(section, .hero-sequence)[tabindex="-1"]:focus { outline: none; }
   .experience-ready input, .experience-ready textarea { cursor: text; }
   .experience-ready select { cursor: auto; }
 }
+
+.about-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 32px; }
+.brochure-sample { display: block; font: 8px/1.7 var(--font-geist-mono),monospace; margin-top: 5px; color: var(--text-secondary); letter-spacing: .03em; }
+.project-specification { margin-top: 20px; padding-top: 14px; border-top: 1px solid #ffffff40; }
+.project-specification > p { font: 7px/1.5 var(--font-geist-mono),monospace; color: #ecc681; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 14px; }
+.project-specification dl { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; margin: 0; }
+.project-specification dl > div { min-width: 0; }
+.project-specification dt { color: #c4c2bb; font: 8px/1.5 var(--font-geist-mono),monospace; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.project-specification dd { color: #f1efea; font-size: 12px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.project-shade { background: linear-gradient(180deg, #0c0d0f00 5%, #0c0d0f55 38%, #0c0d0fe8 100%); }
+.contact-note { font: 11px/1.8 var(--font-geist-mono),monospace; color: var(--text-secondary); max-width: 38ch; padding-left: 18px; border-left: 1px solid var(--accent); margin-top: 30px; }
+.intro-wordmark { max-width: 100%; overflow-wrap: anywhere; }
+.experience-ready dialog { cursor: auto; }
+.experience-ready dialog :is(a,button,[cmdk-item]) { cursor: pointer; }
+@media (max-width: 899px), (max-height: 719px), (hover: none), (pointer: coarse) { .project-specification dl { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 20px; } .project-specification dd { font-size: 11px; } .project-card { min-height: 410px; aspect-ratio: auto; } .project-card figcaption { right: 24px; } }
+@media (max-width: 399px) { .project-card { min-height: 440px; } .project-specification dd { font-size: 10px; } }

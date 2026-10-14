@@ -110,7 +110,7 @@ export function createContactHandler({ fetcher = fetch, now = Date.now }: Handle
     const retryAfter = rateLimit(request);
     if (retryAfter) return json(429, { ok: false, code: "RATE_LIMITED" }, { "Retry-After": String(retryAfter) });
 
-    const { name, email, projectType, location, message, submissionId } = parsed.data;
+    const { name, phone, email, projectType, estimatedArea, budget, location, message, submissionId } = parsed.data;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
@@ -122,9 +122,15 @@ export function createContactHandler({ fetcher = fetch, now = Date.now }: Handle
         body: JSON.stringify({
           from: sender,
           to: [recipient],
-          reply_to: email,
+          ...(email ? { reply_to: email } : {}),
           subject: `Website enquiry: ${projectType}`,
-          text: ["New website enquiry", "", `Name: ${name}`, `Email: ${email}`, `Project type: ${projectType}`, ...(location ? [`Location: ${location}`] : []), "", message].join("\n"),
+          text: [
+            "New website enquiry", "", `Name: ${name}`, `Phone: ${phone}`,
+            ...(email ? [`Email: ${email}`] : []), `Project type: ${projectType}`,
+            ...(estimatedArea ? [`Estimated area: ${estimatedArea}`] : []),
+            ...(budget ? [`Estimated budget: ${budget}`] : []),
+            ...(location ? [`Location: ${location}`] : []), "", message,
+          ].join("\n"),
         }),
       });
       if (!upstream.ok) return json(502, { ok: false, code: "DELIVERY_UNAVAILABLE" });

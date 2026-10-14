@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore } from "react";
+import { siteConfig } from "@/config/site.config";
 import styles from "./PrinciplesMarquee.module.css";
 
 const subscribe = () => () => {};
@@ -40,7 +41,7 @@ export default function PrinciplesMarquee() {
       </div>
       {hydrated && (
         <div className={styles.controls}>
-          <span className={styles.controlLabel} aria-hidden="true">B+S / Principles</span>
+          <span className={styles.controlLabel} aria-hidden="true">{siteConfig.brand.shortCode} / Principles</span>
           <button
             className={styles.toggle}
             type="button"

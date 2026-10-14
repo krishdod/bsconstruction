@@ -6,6 +6,8 @@ import "lenis/dist/lenis.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import { SiteSettingsProvider } from "@/components/SiteSettings";
 import { SITE_SETTINGS_BOOTSTRAP } from "@/components/site-settings-bootstrap";
+import InquiryDrawer from "@/components/InquiryDrawer";
+import { brandFor, siteConfig } from "@/config/site.config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,23 +26,25 @@ export const viewport: Viewport = {
   themeColor: "#0c0d0f",
 };
 
+const brand = brandFor("en");
+const description = `${brand.fullName} provides construction management and general contracting, with experience since ${brand.establishedYear}.`;
 export const metadata: Metadata = {
-  title: "Bhagwandas & Sons Construction | Since 1997",
+  title: `${brand.fullName} | Since ${brand.establishedYear}`,
   description:
-    "Bhagwandas & Sons Construction provides construction management and general contracting, with experience since 1997.",
-  applicationName: "Bhagwandas & Sons Construction",
+    description,
+  applicationName: brand.fullName,
   openGraph: {
-    title: "Bhagwandas & Sons Construction",
+    title: brand.fullName,
     description:
-      "Construction management and general contracting. Experts since 1997.",
+      `Construction management and general contracting. Experts since ${siteConfig.brand.establishedYear}.`,
     type: "website",
     locale: "en_IN",
   },
   twitter: {
     card: "summary",
-    title: "Bhagwandas & Sons Construction",
+    title: brand.fullName,
     description:
-      "Construction management and general contracting. Experts since 1997.",
+      `Construction management and general contracting. Experts since ${siteConfig.brand.establishedYear}.`,
   },
 };
 
@@ -56,7 +60,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <SiteSettingsProvider><SmoothScroll>
-          {children}
+          <InquiryDrawer>{children}</InquiryDrawer>
         </SmoothScroll></SiteSettingsProvider>
       </body>
     </html>

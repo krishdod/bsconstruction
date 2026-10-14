@@ -7,10 +7,13 @@ import { useSiteSettings } from "./SiteSettings";
 import { siteNavigation } from "./site-copy";
 import ThemeLanguageControls from "./ThemeLanguageControls";
 import CommandPalette from "./CommandPalette";
+import { siteConfig, brandFor } from "@/config/site.config";
+import { CLOSE_OVERLAYS } from "./inquiry-events";
 
 export default function SiteHeader() {
   const { language } = useSiteSettings();
   const hindi = language === "hi";
+  const brand = brandFor(language);
   const navigation = siteNavigation.map((item) => ({ href: item.href, label: hindi ? item.hi : item.en, note: hindi ? item.noteHi : item.noteEn }));
   const [collapsed, setCollapsed] = useState(false);
   const [activeSection, setActiveSection] = useState("#home");
@@ -251,13 +254,24 @@ export default function SiteHeader() {
   useEffect(() => {
     let current = true;
     const openPalette = async () => {
-      navigationRequestRef.current += 1;
+      const request = ++navigationRequestRef.current;
       await closeMenu({ restoreFocus: false });
-      if (current) window.dispatchEvent(new Event("experience:palette-ready"));
+      if (current && request === navigationRequestRef.current) window.dispatchEvent(new Event("experience:palette-ready"));
     };
     window.addEventListener("experience:palette-request", openPalette);
     return () => { current = false; window.removeEventListener("experience:palette-request", openPalette); };
   }, [closeMenu]);
+
+  useEffect(() => {
+    const closeForOverlay = () => {
+      navigationRequestRef.current += 1;
+      if (!dialogRef.current?.open) return;
+      restoreFocusRef.current = false;
+      finishClosing();
+    };
+    window.addEventListener(CLOSE_OVERLAYS, closeForOverlay);
+    return () => window.removeEventListener(CLOSE_OVERLAYS, closeForOverlay);
+  }, [finishClosing]);
 
   useEffect(() => {
     const closeForNavigation = () => {
@@ -284,9 +298,9 @@ export default function SiteHeader() {
     <>
       <header ref={headerRef} className={styles.header} lang={language} data-collapsed={collapsed}>
         <div ref={expandedRef} className={styles.expanded} inert={collapsed} aria-hidden={collapsed || undefined}>
-          <a ref={brandRef} className={styles.brand} href="#home" lang="en">
-            <Image src="/brand-logo.webp" alt="" width={52} height={78} className={styles.mark} unoptimized />
-            <span>Bhagwandas &amp; Sons<small>Construction</small></span>
+          <a ref={brandRef} className={styles.brand} href="#home" lang={language} aria-label={`${brand.fullName} ${hindi ? "मुख्य पृष्ठ" : "home"}`}>
+            <Image src={siteConfig.brand.logoPath} alt="" width={52} height={78} className={styles.mark} unoptimized />
+            <span>{brand.name}{" "}<small>{brand.suffix}</small></span>
           </a>
           <nav className={styles.desktopNav} aria-label="Main navigation">
             {navigation.map((item) => <a href={item.href} key={item.href} aria-current={activeSection === item.href ? "location" : undefined}>{item.label}</a>)}
@@ -301,7 +315,7 @@ export default function SiteHeader() {
           </span>
         </button>
         <div className={styles.surveyRail} aria-hidden="true">
-          <span className={styles.railLabel}>B+S / Site index</span>
+          <span className={styles.railLabel}>{siteConfig.brand.shortCode} / Site index</span>
           <div className={styles.railTicks}><span /></div>
           <span className={styles.railSection}>0{navigation.findIndex((item) => item.href === activeSection) + 1}<span>{navigation.find((item) => item.href === activeSection)?.label}</span></span>
         </div>
@@ -309,7 +323,7 @@ export default function SiteHeader() {
       <dialog ref={dialogRef} id="site-menu" className={styles.dialog} lang={language} aria-label={hindi ? "वेबसाइट नेविगेशन" : "Site navigation"} data-lenis-prevent onClose={(event) => { if (!event.currentTarget.open) finishClosing(); }} onCancel={(event) => { event.preventDefault(); navigationRequestRef.current += 1; void closeMenu(); }}>
         <div className={styles.dialogGrid} aria-hidden="true" />
         <div className={styles.dialogTop}>
-          <span className={styles.wordmark}>B<span>+</span>S<span className={styles.wordmarkCaption}>Bhagwandas &amp; Sons<br />Construction</span></span>
+          <span className={styles.wordmark}>{siteConfig.brand.shortCode}<span className={styles.wordmarkCaption}>{brand.name}<br />{brand.suffix}</span></span>
           <button type="button" className={styles.close} onClick={() => { navigationRequestRef.current += 1; void closeMenu(); }} autoFocus>
             <span className={styles.closeLabel}>{hindi ? "बंद करें" : "Close"}</span>
             <span className={styles.closeIcon} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" /></svg></span>
@@ -320,7 +334,7 @@ export default function SiteHeader() {
             <span className={styles.asideLabel}>The site index</span>
             <svg viewBox="0 0 280 320" fill="none"><circle cx="140" cy="150" r="105" /><path d="M0 150h280M140 10v280M55 235V106l85-48 85 48v129H55Z" /><path d="m55 106 85 47 85-47M140 153v82M83 122v113M197 122v113M55 172h170M55 202h170" /><path d="M35 255h210M35 249v12M245 249v12M25 106v129M19 106h12M19 235h12" /><text x="140" y="285" textAnchor="middle">CRAFT / STRUCTURE / PRECISION</text></svg>
             <p>Every great building<br />begins with a clear vision.</p>
-            <span className={styles.asideFoot}>Established 1997 <span>↗</span></span>
+            <span className={styles.asideFoot}>Established {brand.establishedYear} <span>↗</span></span>
           </aside>
           <nav className={styles.menuNav} aria-label="Explore the site">
             {navigation.map((item, index) => <a data-menu-link href={item.href} key={item.href} aria-current={activeSection === item.href ? "location" : undefined} onClick={(event) => { void navigateFromMenu(event, item.href); }}>
@@ -329,7 +343,7 @@ export default function SiteHeader() {
           </nav>
         </div>
         <div className={styles.menuSettings}><ThemeLanguageControls /></div>
-        <div className={styles.dialogBottom}><span>Have something in mind?</span><a href="mailto:krishdodiya0212@gmail.com">krishdodiya0212@gmail.com <span aria-hidden="true">↗</span></a><span>Built with purpose.</span></div>
+        <div className={styles.dialogBottom}><span>Have something in mind?</span><a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email} <span aria-hidden="true">↗</span></a><span>Built with purpose.</span></div>
       </dialog>
       <CommandPalette />
     </>

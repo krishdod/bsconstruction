@@ -6,6 +6,8 @@ import { useSiteSettings } from "./SiteSettings";
 import { requestCommandPalette } from "./ThemeLanguageControls";
 import { siteNavigation } from "./site-copy";
 import styles from "./CommandPalette.module.css";
+import { siteConfig } from "@/config/site.config";
+import { CLOSE_OVERLAYS, requestInquiry } from "./inquiry-events";
 
 export default function CommandPalette() {
   const { theme, language, setTheme, setLanguage } = useSiteSettings();
@@ -75,10 +77,13 @@ export default function CommandPalette() {
       else requestCommandPalette();
     };
     document.addEventListener("keydown", shortcut);
+    const closeForOverlay = () => closePalette(false);
+    window.addEventListener(CLOSE_OVERLAYS, closeForOverlay);
     window.addEventListener("experience:palette-ready", openPalette);
     return () => {
       document.removeEventListener("keydown", shortcut);
       window.removeEventListener("experience:palette-ready", openPalette);
+      window.removeEventListener(CLOSE_OVERLAYS, closeForOverlay);
       cancelAnimationFrame(focusFrameRef.current);
       releaseLock();
     };
@@ -105,6 +110,13 @@ export default function CommandPalette() {
           <Command.Empty className={styles.empty}>{hindi ? "कोई परिणाम नहीं मिला।" : "No results found."}</Command.Empty>
           <Command.Group heading={hindi ? "पृष्ठ" : "Explore"}>
             {siteNavigation.map((item, index) => <Command.Item key={item.href} value={`${item.en} ${item.hi}`} keywords={[item.noteEn, item.noteHi]} onSelect={() => navigate(item.href)}><span className={styles.number}>0{index + 1}</span><span>{hindi ? item.hi : item.en}</span><span className={styles.arrow} aria-hidden="true">↗</span></Command.Item>)}
+          </Command.Group>
+          <Command.Group heading={hindi ? "त्वरित विकल्प" : "Quick actions"}>
+            <Command.Item value="Project enquiry quote scope पूछताछ प्रोजेक्ट" onSelect={() => { closePalette(false); requestInquiry(); }}><span className={styles.preferenceIcon} aria-hidden="true">↗</span><span>{hindi ? "प्रोजेक्ट पर बात करें" : "Discuss your project"}</span></Command.Item>
+            <Command.Item value="Download company profile PDF brochure कंपनी प्रोफाइल" onSelect={() => {
+              closePalette();
+              const link = document.createElement("a"); link.href = siteConfig.contact.brochurePdfUrl; link.download = "company-profile.pdf"; document.body.appendChild(link); link.click(); link.remove();
+            }}><span className={styles.preferenceIcon} aria-hidden="true">↓</span><span>{hindi ? "कंपनी प्रोफाइल PDF डाउनलोड करें" : "Download Company Profile (PDF)"}{siteConfig.contact.brochureIsSample && <small className={styles.sample}>{hindi ? "नमूना" : "Sample"}</small>}</span></Command.Item>
           </Command.Group>
           <Command.Group heading={hindi ? "वेबसाइट की सेटिंग" : "Preferences"}>
             <Command.Item value="Light theme हल्का रूप" onSelect={() => { setTheme("light"); closePalette(); }}><span className={styles.preferenceIcon} aria-hidden="true">◐</span><span>{hindi ? "हल्का रूप" : "Light theme"}</span>{theme === "light" && <span className={styles.current}>{hindi ? "चुना हुआ" : "Current"}</span>}</Command.Item>

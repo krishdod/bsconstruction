@@ -28,3 +28,37 @@ test("bad CMS responses preserve the bundled site", async () => {
     assert.deepEqual(await getSiteContent({ projectId: "example", fetcher: async () => response }), content);
   }
 });
+
+test("project specifications are optional, bounded and preserve verified metadata", () => {
+  const spec = { location: "Client-supplied location", scope: "Client-supplied scope", scale: "Client-supplied area", status: "Client-supplied status" };
+  const parsed = parseSiteContent({ ...content, projects: [{ ...fallbackProjects[0], isConcept: false, spec }] }, "example", "production");
+  assert.deepEqual(parsed?.projects[0].spec, spec);
+  assert.equal(parsed?.projects[0].isConcept, false);
+  assert.equal(parseSiteContent({ ...content, projects: [{ ...fallbackProjects[0], spec: { scale: "x".repeat(101) } }] }, "example", "production"), null);
+  assert.equal(parseSiteContent({ ...content, projects: [{ ...fallbackProjects[0], spec: { status: "Completed\n2025" } }] }, "example", "production"), null);
+  assert.equal(parseSiteContent({ ...content, projects: [{ ...fallbackProjects[0], isConcept: "false" }] }, "example", "production"), null);
+});
+
+test("legacy CMS documents and empty optional fields remain compatible and illustrative", () => {
+  const { title, label, image, alt } = fallbackProjects[0];
+  const legacyProject = { title, label, image, alt };
+  const legacy = parseSiteContent({ ...content, projects: [legacyProject] }, "example", "production");
+  assert.ok(legacy);
+  assert.equal(legacy.projects[0].isConcept, true);
+  assert.equal(legacy.projects[0].spec, undefined);
+  const empty = parseSiteContent({ ...content, projects: [{ ...legacyProject, isConcept: null, position: null, spec: { location: null, scale: "  " } }] }, "example", "production");
+  assert.ok(empty);
+  assert.equal(empty.projects[0].spec?.location, undefined);
+  assert.equal(empty.projects[0].spec?.scale, undefined);
+  assert.equal(empty.projects[0].isConcept, true);
+});
+
+test("invalid CMS project specifications preserve the complete bundled collection", async () => {
+  const result = await getSiteContent({ projectId: "example", fetcher: async () => Response.json({
+    result: { ...content, projects: [{ ...fallbackProjects[0], spec: { location: { invalid: "object" } } }] },
+  }) });
+  assert.deepEqual(result, content);
+  assert.equal(result.process.length, 3);
+  assert.ok(result.projects.every((project) => project.isConcept && project.spec?.status === "Illustrative study"));
+  assert.ok(result.projects.every((project) => !project.spec?.location && !project.spec?.scale));
+});

@@ -18,10 +18,10 @@ Make a construction brand feel distinctive on a phone as well as a desktop, whil
 - Phone blueprint drawing, construction scan details and a building illustration that assembles through scrolling. Desktop adds layered project scenes and a larger process sequence.
 - GSAP scroll cameras and parallax, with Framer Motion staggered process details. Moving text and desktop video have working pause/resume controls.
 - An interactive photograph/drawing comparison and selectable foundation, structure and detail layers.
-- Persisted dark/light appearance and English/Hindi navigation and hero copy. Other business content remains English, with language attributes for assistive technology.
+- Persisted dark/light appearance and English/Hindi navigation, hero copy and inquiry drawer. Other business content remains English, with language attributes for assistive technology.
 - Search and quick actions through **Ctrl+K / ⌘K**, or the search button inside the phone menu. Navigate to sections, change theme or switch language.
 - A desktop pointer that expands over interactive content. Touch and reduced-motion views retain native controls.
-- A validated React contact form, clear delivery status and an explicit email-draft fallback.
+- A slide-over project inquiry drawer with service pills, phone-led enquiries, area/budget fields, clear delivery status and an explicit email-draft fallback. WhatsApp drafts become available when a verified business number is configured.
 - A footer developer credit linking to Krish's main portfolio.
 
 ## Stack
@@ -29,6 +29,22 @@ Make a construction brand feel distinctive on a phone as well as a desktop, whil
 Next.js 16 App Router · React 19 · TypeScript · GSAP / ScrollTrigger · Framer Motion · Lenis (large screens) · CSS Modules / CSS variables · Tailwind 4 base · cmdk · React Hook Form · Zod · Cloudflare Pages Functions · optional Sanity / Resend.
 
 `next/image` reserves image space and uses blur-up placeholders. Cloudflare receives committed WebP variants through a custom responsive loader; normal Next.js hosting uses its server optimizer. Sanity images use its image CDN. Mobile skips the background video to avoid unnecessary download and playback costs.
+
+## Commercial handover
+
+Business identity, contact details, English/Hindi branding, company copy, brochure link and developer credit live in [`site.config.ts`](bhagwandas-site/src/config/site.config.ts). Update the config for another firm without searching through the components. Phone, WhatsApp, address, maps, hours and registration deliberately remain unset until verified details are supplied.
+
+Hero, service and conversation CTAs open the accessible project inquiry drawer. A service card preselects its service without erasing an existing draft. The drawer supports keyboard dismissal, focus return, phone-sized screens and English/Hindi validation. The inquiry requires name, phone and a message; email, location, area and budget are optional.
+
+Project cards expose Location, Scope, Scale and Status. Current photographs are labelled illustrative studies, and unknown location/scale values remain unspecified. Approved projects can be entered through the bundled content layer or optional Sanity CMS.
+
+A **[two-page sample company profile](bhagwandas-site/public/company-profile.pdf)** is available from About, Contact and command-palette quick actions. Replace it with the client's approved PDF before handover. Direct phone and Google Maps links appear once their verified configuration is supplied. Demo mode shows the empty business slots; client mode omits missing fields.
+
+[Client handover guide](bhagwandas-site/docs/HANDOVER.md) · [Photo replacement guide](bhagwandas-site/raw-images/README.md)
+
+The handover revision also passes a fresh [page accessibility audit](bhagwandas-site/docs/performance/handover-accessibility.json) at 100; this audit covers the default closed-drawer page. The open drawer is checked separately through keyboard and responsive browser tests.
+
+![Project inquiry drawer walkthrough](bhagwandas-site/docs/project-inquiry.gif)
 
 ## Run it
 
@@ -72,7 +88,7 @@ For email, set runtime secrets `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` using a
 
 ## Measured quality
 
-Lighthouse 13.5 audits on 2026-10-14, using a local **production static export**, gzip delivery, default dark/English settings and Chrome headless. Mobile uses Lighthouse's simulated mobile throttling; desktop uses its desktop preset. These are local lab measurements, not claims about the deployed host or every device.
+Baseline Lighthouse 13.5 audits on 2026-10-14 (commit `da932f0`, before the commercial inquiry drawer), using a local **production static export**, gzip delivery, default dark/English settings and Chrome headless. Mobile uses Lighthouse's simulated mobile throttling; desktop uses its desktop preset. These are local lab measurements, not claims about the deployed host or every device.
 
 - **Mobile:** Performance 82 · Accessibility 100 · Best practices 100 · SEO 100. CLS 0, LCP 4.4 s, total blocking time 90 ms.
 - **Desktop:** Performance 98 · Accessibility 100 · Best practices 100 · SEO 100. CLS 0, LCP 0.9 s, total blocking time 80 ms.
@@ -81,7 +97,7 @@ Lighthouse 13.5 audits on 2026-10-14, using a local **production static export**
 
 [Mobile report](bhagwandas-site/docs/performance/mobile.report.html) · [Desktop report](bhagwandas-site/docs/performance/desktop.report.html) · raw JSON alongside each report. Mobile performance still has room to improve; animation/runtime and initial rendering costs remain. A 100 accessibility audit does not replace a full assistive-technology review.
 
-Validation includes clean lint, 17 integration/schema tests, both production build modes, and a successful Cloudflare Function bundle. Browser checks cover 320×568 through 1440×900, portrait/landscape, light/dark controls, Hindi on a small phone, search navigation, contact validation and the unconfigured delivery fallback. Responsive checks use Chromium viewport emulation; physical iOS/Android testing remains useful.
+Validation includes clean lint, 23 integration/schema tests, both production build modes, and a successful Cloudflare Function bundle. Browser checks cover 320×568 through 1440×900, portrait/landscape, light/dark controls, Hindi on a small phone, search navigation, contact validation and the unconfigured delivery fallback. Responsive checks use Chromium viewport emulation; physical iOS/Android testing remains useful.
 
 ```sh
 npm run lint
@@ -92,6 +108,6 @@ Tests mock the email provider and CMS. They never send real enquiries. Motion ha
 
 ## Content and assets
 
-Gallery images are **visual studies**, not fabricated completed-project claims. Add verified project details when available. [Photography credits](IMAGE_CREDITS.md). Responsive variants are committed; after replacing a source image, regenerate them with `python scripts/prepare-images.py` inside the app (optional Pillow tooling).
+Gallery images are **visual studies**, not fabricated completed-project claims. Add verified project details when available. [Photography credits](IMAGE_CREDITS.md). Responsive variants are committed; after replacing a source image, drop replacement photos into the named `raw-images/` slots and run `npm run optimize-images` inside the app. Sharp generates the source WebPs and five responsive widths. Run `npm run optimize-images -- --check` to verify the image sets.
 
 The application lives in `bhagwandas-site/`. Root `index.html`, `styles.css` and `script.js` are an earlier static prototype.

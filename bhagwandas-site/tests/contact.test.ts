@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
 import { createContactHandler, type ContactEnvironment } from "../functions/api/contact";
-import { contactEmail, contactMailto, contactRequestSchema } from "../src/lib/contactSchema";
+import { buildWhatsappUrl, contactEmail, contactMailto, contactRequestSchema, createContactSchema } from "../src/lib/contactSchema";
 
 const validValues = {
-  name: "  Asha Patel  ", email: "asha@example.com", projectType: "General construction",
-  location: "Ahmedabad", message: "We would like to discuss our building plans.", website: "",
+  name: "  Asha Patel  ", phone: "+91 98765 43210", email: "asha@example.com", projectType: "General construction" as const,
+  estimatedArea: "2,000 sq. ft.", budget: "To be discussed", location: "Ahmedabad", message: "We would like to discuss our building plans.", website: "",
 };
 const configured: ContactEnvironment = { RESEND_API_KEY: "test-key-not-a-real-secret", CONTACT_FROM_EMAIL: "Bhagwandas & Sons <hello@example.com>" };
 const neverFetch: typeof fetch = async () => { assert.fail("This test must not make an external request."); };
@@ -21,8 +21,21 @@ function request(payload: unknown = { ...validValues, submissionId: randomUUID()
 test("shared validation trims text and rejects header controls, invalid emails and unknown destinations", () => {
   const parsed = contactRequestSchema.parse({ ...validValues, submissionId: randomUUID() });
   assert.equal(parsed.name, "Asha Patel");
-  for (const invalid of [{ name: "Asha\r\nBcc: victim@example.com" }, { email: "not-an-email" }, { to: "attacker@example.com" }, { projectType: "Injected subject" }, { message: "too short" }]) {
+  for (const invalid of [{ name: "Asha\r\nBcc: victim@example.com" }, { email: "not-an-email" }, { phone: "" }, { phone: "123456" }, { phone: "+1234567890123456" }, { phone: "call-me" }, { phone: "1234567\r\nBcc: victim@example.com" }, { to: "attacker@example.com" }, { projectType: "Injected subject" }, { message: "too short" }, { estimatedArea: "x".repeat(121) }, { budget: "x".repeat(121) }]) {
     assert.equal(contactRequestSchema.safeParse({ ...validValues, submissionId: randomUUID(), ...invalid }).success, false);
+  }
+});
+
+test("phone-led enquiries allow an empty email and report bilingual validation errors", () => {
+  assert.equal(contactRequestSchema.safeParse({ ...validValues, email: "", submissionId: randomUUID() }).success, true);
+  for (const phone of ["+1 (202) 555-0100", "020 123 4567", "9876543210"]) {
+    assert.equal(contactRequestSchema.safeParse({ ...validValues, phone, submissionId: randomUUID() }).success, true);
+  }
+  const result = createContactSchema("hi").safeParse({ ...validValues, phone: "wrong", email: "wrong" });
+  assert.equal(result.success, false);
+  if (!result.success) {
+    assert.match(result.error.flatten().fieldErrors.phone?.[0] ?? "", /फ़ोन/);
+    assert.match(result.error.flatten().fieldErrors.email?.[0] ?? "", /ईमेल/);
   }
 });
 
@@ -89,12 +102,25 @@ test("successful provider acceptance uses configured sender, fixed recipient, va
     assert.equal(email.reply_to, "asha@example.com");
     assert.equal(email.subject, "Website enquiry: General construction");
     assert.match(email.text, /Name: Asha Patel/);
+    assert.match(email.text, /Phone: \+91 98765 43210/);
+    assert.match(email.text, /Estimated area: 2,000 sq\. ft\./);
+    assert.match(email.text, /Estimated budget: To be discussed/);
     assert.equal(email.html, undefined);
     return Response.json({ id: "mock-email-id" });
   };
   const response = await createContactHandler({ fetcher: mockFetch })({ request: request({ ...validValues, submissionId }), env: configured });
   assert.equal(response.status, 202);
   assert.deepEqual(await response.json(), { ok: true });
+});
+
+test("an enquiry without email omits the provider reply-to header", async () => {
+  const handler = createContactHandler({ fetcher: async (_input, options) => {
+    const email = JSON.parse(String(options?.body));
+    assert.equal(Object.hasOwn(email, "reply_to"), false);
+    assert.match(email.text, /Phone: \+91 98765 43210/);
+    return Response.json({ id: "mock-email-id" });
+  } });
+  assert.equal((await handler({ request: request({ ...validValues, email: "", submissionId: randomUUID() }), env: configured })).status, 202);
 });
 
 test("only server configuration can change the recipient", async () => {
@@ -138,4 +164,22 @@ test("email draft fallback is addressed to the business and preserves the enquir
   const params = new URLSearchParams(href.split("?")[1]);
   assert.equal(params.get("subject"), "Project enquiry: General construction");
   assert.match(params.get("body") ?? "", /We would like to discuss our building plans\./);
+  assert.match(params.get("body") ?? "", /Phone: \+91 98765 43210/);
+  assert.match(params.get("body") ?? "", /Estimated area: 2,000 sq\. ft\./);
+});
+
+test("WhatsApp links are absent without a valid business number and encode the selected enquiry", () => {
+  for (const number of [null, undefined, "", "123", "not-a-number", "https://attacker.example", "0000000000", "+1234567890123456"]) {
+    assert.equal(buildWhatsappUrl(number, validValues), null);
+  }
+  const href = buildWhatsappUrl("+91 (98765) 43210", { ...validValues, projectType: "Interior finishing", message: "Kitchen & living room? 60% ready.\nPlease call." });
+  assert.ok(href);
+  const url = new URL(href);
+  assert.equal(url.origin, "https://wa.me");
+  assert.equal(url.pathname, "/919876543210");
+  const message = url.searchParams.get("text") ?? "";
+  assert.match(message, /Project type: Interior finishing/);
+  assert.match(message, /Estimated budget: To be discussed/);
+  assert.match(message, /Kitchen & living room\? 60% ready\.\nPlease call\./);
+  assert.match(new URL(buildWhatsappUrl("919876543210", { projectType: "Interior finishing" }, "hi")!).searchParams.get("text") ?? "", /इंटीरियर/);
 });
