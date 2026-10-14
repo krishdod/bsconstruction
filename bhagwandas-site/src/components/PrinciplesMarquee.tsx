@@ -2,21 +2,27 @@
 
 import { useId, useState, useSyncExternalStore } from "react";
 import { siteConfig } from "@/config/site.config";
+import { useSiteSettings } from "./SiteSettings";
 import styles from "./PrinciplesMarquee.module.css";
 
 const subscribe = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
-const principles = ["Built on trust", "Driven by precision", "Shaping tomorrow"];
+const principles = {
+  en: ["Built on trust", "Driven by precision", "Shaping tomorrow"],
+  hi: ["विश्वास की नींव", "सटीकता से आगे", "कल को आकार दें"],
+};
 
 export default function PrinciplesMarquee() {
   const [paused, setPaused] = useState(false);
   const hydrated = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
   const trackId = useId();
+  const { language } = useSiteSettings();
+  const hindi = language === "hi";
 
   return (
-    <div className={styles.strip} data-ready={hydrated} role="region" aria-label="Our principles">
-      <p className={styles.srOnly}>Built on trust. Driven by precision. Shaping tomorrow.</p>
+    <div className={styles.strip} data-ready={hydrated} role="region" aria-label={hindi ? "हमारे सिद्धांत" : "Our principles"} lang={language}>
+      <p className={styles.srOnly}>{hindi ? "विश्वास की नींव। सटीकता से आगे। कल को आकार दें।" : "Built on trust. Driven by precision. Shaping tomorrow."}</p>
       <div className={styles.viewport}>
         <div
           id={trackId}
@@ -26,7 +32,7 @@ export default function PrinciplesMarquee() {
         >
           {[0, 1].map((copy) => (
             <div className={`${styles.copyGroup}${copy === 1 ? ` ${styles.duplicate}` : ""}`} key={copy}>
-              {principles.map((principle, index) => (
+              {principles[language].map((principle, index) => (
                 <div className={styles.item} key={principle}>
                   <span className={styles.phrase}><small>0{index + 1}</small>{principle}</span>
                   <svg className={styles.separator} viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -41,18 +47,18 @@ export default function PrinciplesMarquee() {
       </div>
       {hydrated && (
         <div className={styles.controls}>
-          <span className={styles.controlLabel} aria-hidden="true">{siteConfig.brand.shortCode} / Principles</span>
+          <span className={styles.controlLabel} aria-hidden="true">{siteConfig.brand.shortCode} / {hindi ? "सिद्धांत" : "Principles"}</span>
           <button
             className={styles.toggle}
             type="button"
             aria-controls={trackId}
-            aria-label={paused ? "Play moving text" : "Pause moving text"}
+            aria-label={hindi ? (paused ? "चलता हुआ पाठ शुरू करें" : "चलता हुआ पाठ रोकें") : (paused ? "Play moving text" : "Pause moving text")}
             onClick={() => setPaused((value) => !value)}
           >
             <svg viewBox="0 0 14 14" aria-hidden="true">
               {paused ? <path d="m3 2 9 5-9 5V2Z" /> : <path d="M3 2h3v10H3V2Zm5 0h3v10H8V2Z" />}
             </svg>
-            {paused ? "Play" : "Pause"}
+            {hindi ? (paused ? "चलाएँ" : "रोकें") : (paused ? "Play" : "Pause")}
           </button>
         </div>
       )}

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { imageSource } from "@/lib/imagery";
 import { useId, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
+import { useSiteSettings } from "./SiteSettings";
 import styles from "./ConstructionLens.module.css";
 
 const subscribe = () => () => {};
@@ -16,6 +17,8 @@ export default function ConstructionLens() {
   const descriptionId = `${id}-description`;
   const [drawing, setDrawing] = useState(50);
   const hydrated = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
+  const { language } = useSiteSettings();
+  const hindi = language === "hi";
 
   const moveDivider = (event: PointerEvent<HTMLDivElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -28,6 +31,7 @@ export default function ConstructionLens() {
       style={{ "--drawing-reveal": `${drawing}%` } as CSSProperties}
       data-reveal="image"
       data-ready={hydrated}
+      lang={language}
     >
       <svg className={styles.filterDefinitions} aria-hidden="true" focusable="false">
         <defs>
@@ -64,12 +68,12 @@ export default function ConstructionLens() {
         <Image
           className={styles.photograph}
           src={imageSource("/project-1.webp")} placeholder="blur"
-          alt="Scaffolding surrounding a building under construction"
+          alt={hindi ? "निर्माणाधीन इमारत के चारों ओर लगी मचान" : "Scaffolding surrounding a building under construction"}
           fill
           draggable={false}
           sizes="(max-width: 899px) calc(100vw - 40px), (max-width: 1375px) 44vw, 604px"
         />
-        <div className={styles.photographLabels} aria-hidden="true"><span className={`${styles.imageLabel} ${styles.siteLabel}`}>On site</span></div>
+        <div className={styles.photographLabels} aria-hidden="true"><span className={`${styles.imageLabel} ${styles.siteLabel}`}>{hindi ? "निर्माण स्थल" : "On site"}</span></div>
 
         <div className={styles.drawing} aria-hidden="true">
           <Image
@@ -82,7 +86,7 @@ export default function ConstructionLens() {
             sizes="(max-width: 899px) calc(100vw - 40px), (max-width: 1375px) 44vw, 604px"
           />
           <div className={styles.drawingGrid} />
-          <span className={`${styles.imageLabel} ${styles.drawingLabel}`}>Drawing treatment</span>
+          <span className={`${styles.imageLabel} ${styles.drawingLabel}`}>{hindi ? "रेखाचित्र शैली" : "Drawing treatment"}</span>
           <svg className={styles.draftingMarks} viewBox="0 0 400 400" fill="none" preserveAspectRatio="none">
             <path d="M26 76V26h50M324 26h50v50M26 324v50h50M324 374h50v-50" />
             <path d="M42 55h316M55 42v316M42 345h316M345 42v316" strokeDasharray="1 7" />
@@ -90,7 +94,7 @@ export default function ConstructionLens() {
             <path d="M179 200h42M200 179v42" />
             <circle cx="200" cy="200" r="14" />
           </svg>
-          <span className={styles.drawingNotation}>Detail / 01</span>
+          <span className={styles.drawingNotation}>{hindi ? "विवरण" : "Detail"} / 01</span>
         </div>
 
         <div className={styles.divider} aria-hidden="true">
@@ -100,13 +104,13 @@ export default function ConstructionLens() {
             </svg>
           </span>
         </div>
-        <span className={styles.studyTag} aria-hidden="true">Construction study</span>
+        <span className={styles.studyTag} aria-hidden="true">{hindi ? "निर्माण का अध्ययन" : "Construction study"}</span>
       </div>
 
       <figcaption className={styles.caption}>
         <div className={styles.controlHeading}>
-          <label htmlFor={rangeId}>Explore the construction study</label>
-          <span aria-hidden="true">{hydrated ? "Drag the image or slider ↔" : "Photograph / drawing"}</span>
+          <label htmlFor={rangeId}>{hindi ? "निर्माण के अध्ययन को देखें" : "Explore the construction study"}</label>
+          <span aria-hidden="true">{hindi ? (hydrated ? "तस्वीर या स्लाइडर खिसकाएँ ↔" : "तस्वीर / रेखाचित्र") : (hydrated ? "Drag the image or slider ↔" : "Photograph / drawing")}</span>
         </div>
         <input
           id={rangeId}
@@ -118,16 +122,16 @@ export default function ConstructionLens() {
           value={drawing}
           disabled={!hydrated}
           onChange={(event) => setDrawing(Number(event.currentTarget.value))}
-          aria-label="Amount of drawing treatment shown"
-          aria-valuetext={`${drawing}% drawing treatment, ${100 - drawing}% on-site photograph`}
+          aria-label={hindi ? "दिखाई जाने वाली रेखाचित्र शैली की मात्रा" : "Amount of drawing treatment shown"}
+          aria-valuetext={hindi ? `${drawing}% रेखाचित्र शैली, ${100 - drawing}% निर्माण स्थल की तस्वीर` : `${drawing}% drawing treatment, ${100 - drawing}% on-site photograph`}
           aria-describedby={descriptionId}
         />
         <div className={styles.rangeLabels} aria-hidden="true">
-          <span>On-site photograph</span>
-          <span>Drawing treatment</span>
+          <span>{hindi ? "निर्माण स्थल की तस्वीर" : "On-site photograph"}</span>
+          <span>{hindi ? "रेखाचित्र शैली" : "Drawing treatment"}</span>
         </div>
         <p id={descriptionId} className={styles.description}>
-          One photograph. Two perspectives. The drawing is a stylized treatment of the same site photograph.
+          {hindi ? "एक तस्वीर। दो नज़रिए। रेखाचित्र उसी निर्माण स्थल की तस्वीर का कलात्मक रूप है।" : "One photograph. Two perspectives. The drawing is a stylized treatment of the same site photograph."}
         </p>
       </figcaption>
     </figure>

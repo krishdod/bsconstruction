@@ -6,7 +6,7 @@ import styles from "./SiteHeader.module.css";
 import { useSiteSettings } from "./SiteSettings";
 import { siteNavigation } from "./site-copy";
 import ThemeLanguageControls from "./ThemeLanguageControls";
-import CommandPalette from "./CommandPalette";
+import CommandPaletteLauncher from "./CommandPaletteLauncher";
 import { siteConfig, brandFor } from "@/config/site.config";
 import { CLOSE_OVERLAYS } from "./inquiry-events";
 
@@ -299,10 +299,10 @@ export default function SiteHeader() {
       <header ref={headerRef} className={styles.header} lang={language} data-collapsed={collapsed}>
         <div ref={expandedRef} className={styles.expanded} inert={collapsed} aria-hidden={collapsed || undefined}>
           <a ref={brandRef} className={styles.brand} href="#home" lang={language} aria-label={`${brand.fullName} ${hindi ? "मुख्य पृष्ठ" : "home"}`}>
-            <Image src={siteConfig.brand.logoPath} alt="" width={52} height={78} className={styles.mark} unoptimized />
+            <Image src={siteConfig.brand.logoPath} alt="" width={52} height={78} className={styles.mark} loading="eager" unoptimized />
             <span>{brand.name}{" "}<small>{brand.suffix}</small></span>
           </a>
-          <nav className={styles.desktopNav} aria-label="Main navigation">
+          <nav className={styles.desktopNav} aria-label={hindi ? "मुख्य नेविगेशन" : "Main navigation"}>
             {navigation.map((item) => <a href={item.href} key={item.href} aria-current={activeSection === item.href ? "location" : undefined}>{item.label}</a>)}
           </nav>
           <ThemeLanguageControls className={styles.desktopSettings} />
@@ -315,7 +315,7 @@ export default function SiteHeader() {
           </span>
         </button>
         <div className={styles.surveyRail} aria-hidden="true">
-          <span className={styles.railLabel}>{siteConfig.brand.shortCode} / Site index</span>
+          <span className={styles.railLabel}>{siteConfig.brand.shortCode} / {hindi ? "पृष्ठ सूची" : "Site index"}</span>
           <div className={styles.railTicks}><span /></div>
           <span className={styles.railSection}>0{navigation.findIndex((item) => item.href === activeSection) + 1}<span>{navigation.find((item) => item.href === activeSection)?.label}</span></span>
         </div>
@@ -330,22 +330,22 @@ export default function SiteHeader() {
           </button>
         </div>
         <div className={styles.dialogBody}>
-          <aside className={styles.menuAside} aria-hidden="true" lang="en">
-            <span className={styles.asideLabel}>The site index</span>
+          <aside className={styles.menuAside} aria-hidden="true" lang={language}>
+            <span className={styles.asideLabel}>{hindi ? "वेबसाइट की रूपरेखा" : "The site index"}</span>
             <svg viewBox="0 0 280 320" fill="none"><circle cx="140" cy="150" r="105" /><path d="M0 150h280M140 10v280M55 235V106l85-48 85 48v129H55Z" /><path d="m55 106 85 47 85-47M140 153v82M83 122v113M197 122v113M55 172h170M55 202h170" /><path d="M35 255h210M35 249v12M245 249v12M25 106v129M19 106h12M19 235h12" /><text x="140" y="285" textAnchor="middle">CRAFT / STRUCTURE / PRECISION</text></svg>
-            <p>Every great building<br />begins with a clear vision.</p>
-            <span className={styles.asideFoot}>Established {brand.establishedYear} <span>↗</span></span>
+            <p>{hindi ? <>हर अच्छे निर्माण की शुरुआत<br />एक स्पष्ट विचार से होती है।</> : <>Every great building<br />begins with a clear vision.</>}</p>
+            <span className={styles.asideFoot}>{hindi ? "स्थापना" : "Established"} {brand.establishedYear} <span>↗</span></span>
           </aside>
-          <nav className={styles.menuNav} aria-label="Explore the site">
+          <nav className={styles.menuNav} aria-label={hindi ? "वेबसाइट देखें" : "Explore the site"}>
             {navigation.map((item, index) => <a data-menu-link href={item.href} key={item.href} aria-current={activeSection === item.href ? "location" : undefined} onClick={(event) => { void navigateFromMenu(event, item.href); }}>
               <span className={styles.linkNumber}>0{index + 1}</span><span className={styles.linkLabel}>{item.label}<small>{item.note}</small></span><span className={styles.linkArrow} aria-hidden="true">↗</span>
             </a>)}
           </nav>
         </div>
         <div className={styles.menuSettings}><ThemeLanguageControls /></div>
-        <div className={styles.dialogBottom}><span>Have something in mind?</span><a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email} <span aria-hidden="true">↗</span></a><span>Built with purpose.</span></div>
+        <div className={styles.dialogBottom}><span>{hindi ? "कोई योजना है?" : "Have something in mind?"}</span><a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email} <span aria-hidden="true">↗</span></a><span>{hindi ? "हर निर्माण का एक उद्देश्य।" : "Built with purpose."}</span></div>
       </dialog>
-      <CommandPalette />
+      <CommandPaletteLauncher />
     </>
   );
 }

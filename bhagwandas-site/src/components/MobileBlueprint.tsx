@@ -1,42 +1,53 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
 import { siteConfig } from "@/config/site.config";
+import { useSiteSettings } from "./SiteSettings";
 import styles from "./MobileBlueprint.module.css";
 
 export default function MobileBlueprint() {
   const studyRef = useRef<HTMLDivElement>(null);
+  const { language } = useSiteSettings();
+  const hindi = language === "hi";
 
   useEffect(() => {
     const study = studyRef.current;
-    if (!study) return;
-    const media = gsap.matchMedia(study);
-    media.add({
-      phone: "(max-width: 767px) and (min-height: 560px)",
-      motion: "(prefers-reduced-motion: no-preference)",
-    }, (context) => {
-      if (!context.conditions?.phone || !context.conditions.motion) return;
-
-      const assembly = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } })
-        .fromTo("[data-mobile-blueprint-line]", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, stagger: 0.045, ease: "power2.inOut" }, 0)
-        .fromTo("[data-mobile-blueprint-base]", { y: 10, opacity: 0.2 }, { y: 0, opacity: 1, duration: 0.8 }, 0)
-        .fromTo("[data-mobile-blueprint-frame]", { y: -16, opacity: 0.25 }, { y: 0, opacity: 1, duration: 1 }, 0.25)
-        .fromTo("[data-mobile-blueprint-roof]", { y: -24, opacity: 0.2 }, { y: 0, opacity: 1, duration: 1 }, 0.65)
-        .fromTo("[data-mobile-blueprint-caption]", { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.6 }, 0.85);
-
-      const start = () => { assembly.play(); };
-      if (document.documentElement.classList.contains("intro-complete")) start();
-      else window.addEventListener("experience:intro-complete", start, { once: true });
-
-      return () => window.removeEventListener("experience:intro-complete", start);
-    });
-    return () => media.revert();
+    if (!study || typeof study.animate !== "function") return;
+    const phone = window.matchMedia("(max-width: 767px) and (min-height: 560px)");
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    let animations: Animation[] = [];
+    const stop = () => { animations.forEach((animation) => animation.cancel()); animations = []; };
+    const start = () => {
+      stop();
+      if (!phone.matches || !motion.matches || !document.documentElement.classList.contains("intro-complete")) return;
+      study.querySelectorAll("[data-mobile-blueprint-line]").forEach((line, index) => {
+        animations.push(line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1200, delay: index * 45, easing: "ease-in-out" }));
+      });
+      const parts = [
+        { selector: "[data-mobile-blueprint-base]", y: 10, opacity: 0.2, delay: 0, duration: 800 },
+        { selector: "[data-mobile-blueprint-frame]", y: -16, opacity: 0.25, delay: 250, duration: 1000 },
+        { selector: "[data-mobile-blueprint-roof]", y: -24, opacity: 0.2, delay: 650, duration: 1000 },
+        { selector: "[data-mobile-blueprint-caption]", y: 5, opacity: 0, delay: 850, duration: 600 },
+      ];
+      for (const part of parts) study.querySelectorAll(part.selector).forEach((element) => {
+        animations.push(element.animate([{ transform: `translateY(${part.y}px)`, opacity: part.opacity }, { transform: "translateY(0)", opacity: 1 }], { duration: part.duration, delay: part.delay, easing: "cubic-bezier(.16,1,.3,1)" }));
+      });
+    };
+    start();
+    window.addEventListener("experience:intro-complete", start);
+    phone.addEventListener("change", start);
+    motion.addEventListener("change", start);
+    return () => {
+      stop();
+      window.removeEventListener("experience:intro-complete", start);
+      phone.removeEventListener("change", start);
+      motion.removeEventListener("change", start);
+    };
   }, []);
 
   return (
-    <div ref={studyRef} className={styles.study} data-mobile-blueprint aria-hidden="true">
-      <div className={styles.heading} data-mobile-blueprint-caption><span>{siteConfig.brand.shortCode} / Architectural study</span><span>01</span></div>
+    <div ref={studyRef} className={styles.study} data-mobile-blueprint aria-hidden="true" lang={language}>
+      <div className={styles.heading} data-mobile-blueprint-caption><span>{siteConfig.brand.shortCode} / {hindi ? "वास्तु अध्ययन" : "Architectural study"}</span><span>01</span></div>
       <svg className={styles.drawing} viewBox="0 0 320 270" fill="none">
         <g className={styles.guides}>
           <circle cx="157" cy="143" r="116" strokeDasharray="2 7" />
@@ -59,7 +70,7 @@ export default function MobileBlueprint() {
           <path data-mobile-blueprint-line pathLength={1} d="m107 75 38-22 43 25-38 22-43-25Z" />
         </g>
       </svg>
-      <div className={styles.caption} data-mobile-blueprint-caption><span>From the ground up.</span><i /><span>Est. {siteConfig.brand.establishedYear}</span></div>
+      <div className={styles.caption} data-mobile-blueprint-caption><span>{hindi ? "नींव से शुरुआत।" : "From the ground up."}</span><i /><span>{hindi ? "स्थापना" : "Est."} {siteConfig.brand.establishedYear}</span></div>
     </div>
   );
 }

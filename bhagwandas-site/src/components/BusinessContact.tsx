@@ -14,6 +14,8 @@ export default function BusinessContact() {
   let maps: string | null = null;
   try { if (contact.googleMapsUrl && new URL(contact.googleMapsUrl).protocol === "https:") maps = contact.googleMapsUrl; } catch { /* An unset map is omitted. */ }
   const demo = siteConfig.mode === "demo";
+  const address = contact.address ?? (demo ? siteConfig.demoContact[language].address : null);
+  const businessHours = contact.businessHours ?? (demo ? siteConfig.demoContact[language].businessHours : null);
   return <div className={styles.panel} lang={language}>
     <p className={styles.kicker}>{hindi ? "आपकी योजना / अगला कदम" : "Your vision / the next step"}</p>
     <h3>{hindi ? "एक बेहतर प्रोजेक्ट ब्रीफ।" : "A better brief. A clearer start."}</h3>
@@ -22,9 +24,9 @@ export default function BusinessContact() {
     <BrochureLink className={`text-link ${styles.brochure}`} />
     <dl className={styles.details}>
       <div><dt>{hindi ? "ईमेल" : "Email"}</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>
-      {(safePhone || demo) && <div><dt>{hindi ? "सीधा फ़ोन" : "Direct phone"}</dt><dd>{safePhone ? <a href={`tel:${safePhone.replace(/[\s()-]/g, "")}`}>{safePhone}</a> : <span className={styles.unset}>{hindi ? "अभी उपलब्ध नहीं" : "Not listed"}</span>}</dd></div>}
-      {(contact.address || demo) && <div><dt>{hindi ? "कार्यालय" : "Office"}</dt><dd>{contact.address ?? <span className={styles.unset}>{hindi ? "पता नहीं दिया गया" : "Address not listed"}</span>}{contact.address && maps && <a className={styles.map} href={maps} target="_blank" rel="noopener noreferrer">{hindi ? "Google Maps पर देखें" : "View on Google Maps"} <span aria-hidden="true">↗</span></a>}</dd></div>}
-      {(contact.businessHours || demo) && <div><dt>{hindi ? "कार्य समय" : "Business hours"}</dt><dd>{contact.businessHours ?? <span className={styles.unset}>{hindi ? "समय नहीं दिया गया" : "Hours not listed"}</span>}</dd></div>}
+      {safePhone && <div><dt>{hindi ? "सीधा फ़ोन" : "Direct phone"}</dt><dd><a href={`tel:${safePhone.replace(/[\s()-]/g, "")}`}>{safePhone}</a></dd></div>}
+      {address && <div><dt>{hindi ? "कार्यालय" : "Office"}</dt><dd>{address}{contact.address && maps && <a className={styles.map} href={maps} target="_blank" rel="noopener noreferrer">{hindi ? "Google Maps पर देखें" : "View on Google Maps"} <span aria-hidden="true">↗</span></a>}</dd></div>}
+      {businessHours && <div><dt>{hindi ? "कार्य समय" : "Business hours"}</dt><dd>{businessHours}</dd></div>}
       {contact.registration && <div><dt>{hindi ? "पंजीकरण" : "Registration"}</dt><dd>{contact.registration}</dd></div>}
     </dl>
   </div>;

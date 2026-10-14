@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type PropsWithChildren } from "react";
-import Lenis from "lenis";
+import type Lenis from "lenis";
 
 export default function SmoothScroll({ children }: PropsWithChildren) {
   useEffect(() => {
@@ -10,6 +10,7 @@ export default function SmoothScroll({ children }: PropsWithChildren) {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const smoothPreference = window.matchMedia("(min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     let lenis: Lenis | null = null;
+    let scrollingVersion = 0;
     let disposed = false;
     let menuOpen = false;
     let navigationId = 0;
@@ -20,12 +21,15 @@ export default function SmoothScroll({ children }: PropsWithChildren) {
     let restoreTargetFocus: (() => void) | undefined;
     const pendingWaits = new Set<() => void>();
 
-    const updateScrolling = () => {
+    const updateScrolling = async () => {
+      const version = ++scrollingVersion;
       lenis?.destroy();
       lenis = null;
 
       if (smoothPreference.matches) {
-        lenis = new Lenis({
+        const { default: LenisRuntime } = await import("lenis");
+        if (disposed || version !== scrollingVersion || !smoothPreference.matches) return;
+        lenis = new LenisRuntime({
           autoRaf: true,
           anchors: false,
           duration: 0.9,
@@ -223,7 +227,7 @@ export default function SmoothScroll({ children }: PropsWithChildren) {
       if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) cancelNavigation();
     };
 
-    updateScrolling();
+    void updateScrolling();
     smoothPreference.addEventListener("change", updateScrolling);
     reducedMotion.addEventListener("change", handleMotionChange);
     document.addEventListener("click", handleClick);

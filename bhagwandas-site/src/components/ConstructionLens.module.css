@@ -267,6 +267,11 @@
   max-width: 48ch;
 }
 
+.lens:lang(hi) .imageLabel, .lens:lang(hi) .studyTag, .lens:lang(hi) .drawingNotation { letter-spacing: normal; line-height: 1.7; }
+.lens:lang(hi) .controlHeading, .lens:lang(hi) .rangeLabels { line-height: 1.9; font-size: 10px; }
+.lens:lang(hi) .controlHeading label { font-size: 11px; }
+.lens:lang(hi) .description { font-size: 12px; line-height: 1.9; }
+
 @media (max-width: 767px) {
   .imageFrame {
     aspect-ratio: 4 / 3;

@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "tsx --test tests/*.test.ts",
+    "check:contact": "node --env-file-if-exists=.dev.vars --import tsx scripts/check-contact.ts",
     "preview:static": "node scripts/preview-static.mjs",
     "optimize-images": "node scripts/optimize-images.mjs"
   },

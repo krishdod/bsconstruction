@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { brandFor, siteConfig } from "../config/site.config";
+import { projectTypes, type ProjectType } from "./contactTypes";
+export { projectTypes, type ProjectType } from "./contactTypes";
 
 export const contactEmail = siteConfig.contact.email;
-export const projectTypes = ["General construction", "Interior finishing", "Construction management", "Other"] as const;
-export type ProjectType = typeof projectTypes[number];
 type ContactLanguage = "en" | "hi";
 
 export function createContactSchema(language: ContactLanguage = "en") {

@@ -176,7 +176,7 @@ textarea.form-input { resize: vertical; min-height: 120px; }
 .section-cream { background: radial-gradient(ellipse at 100% 50%, #ecc68107, transparent 60%), #0c0d0f; }
 .section-dark .eyebrow { color: var(--amber); }
 .section-dark .section-copy, .section-dark .process-list p { color: var(--muted); }
-.section-index { color: #77797e; margin-right: 10px; letter-spacing: .02em; }
+.section-index { color: var(--text-secondary); margin-right: 10px; letter-spacing: .02em; }
 h2 { font-weight: 450; letter-spacing: -.045em; line-height: 1.12; }
 .text-muted { color: #85878c; }
 .text-accent { color: var(--amber); }
@@ -383,3 +383,23 @@ main :is(section, .hero-sequence)[tabindex="-1"]:focus { outline: none; }
 .experience-ready dialog :is(a,button,[cmdk-item]) { cursor: pointer; }
 @media (max-width: 899px), (max-height: 719px), (hover: none), (pointer: coarse) { .project-specification dl { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 20px; } .project-specification dd { font-size: 11px; } .project-card { min-height: 410px; aspect-ratio: auto; } .project-card figcaption { right: 24px; } }
 @media (max-width: 399px) { .project-card { min-height: 440px; } .project-specification dd { font-size: 10px; } }
+/* Critical phone content paints immediately; construction sections carry the motion. */
+@media (max-width: 767px), (pointer: coarse) {
+  .intro-complete .hero-line > span,
+  .intro-complete .hero-eyebrow,
+  .intro-complete .hero-bottom > div:first-child,
+  .intro-complete .scroll-link { animation: none; }
+}
+/* Entire concept cards link to their detailed studies without eager route downloads. */
+.project-card:has(.project-story-link) figcaption { bottom: 86px; }
+.project-story-link { position: absolute; z-index: 4; inset: 0; display: flex; align-items: flex-end; padding: 24px 28px; color: #f4d49e; font-size: 12px; }
+.project-story-action { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; width: 100%; border-top: 1px solid #ffffff38; }
+.project-story-action > span:last-child { font-size: 22px; }
+.project-story-link:focus-visible { outline: 2px solid #ecc681; outline-offset: -6px; }
+.project-story-link:hover .project-story-action { color: #fff; }
+.project-story-title { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 599px) {
+  .project-card:has(.project-story-link) { min-height: 430px; }
+  .project-card:has(.project-story-link) figcaption { bottom: 80px; }
+  .project-story-link { padding: 18px 20px; }
+}
