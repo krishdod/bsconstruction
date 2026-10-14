@@ -1,13 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import ContactForm from "./ContactForm";
+import dynamic from "next/dynamic";
 import { useSiteSettings } from "./SiteSettings";
 import { CLOSE_OVERLAYS, INQUIRY_REQUEST } from "./inquiry-events";
-import type { ProjectType } from "@/lib/contactSchema";
-import { projectTypes } from "@/lib/contactSchema";
+import { projectTypes, type ProjectType } from "@/lib/contactTypes";
 import { siteConfig, brandFor } from "@/config/site.config";
 import styles from "./InquiryDrawer.module.css";
+
+function LoadingForm() {
+  const { language } = useSiteSettings();
+  return <p role="status" className="form-help">{language === "hi" ? "प्रोजेक्ट फ़ॉर्म खुल रहा है…" : "Opening your project form…"}</p>;
+}
+const ContactForm = dynamic(() => import("./ContactForm"), { loading: LoadingForm });
 
 export default function InquiryDrawer({ children }: { children: ReactNode }) {
   const { language } = useSiteSettings();
@@ -15,6 +20,7 @@ export default function InquiryDrawer({ children }: { children: ReactNode }) {
   const brand = brandFor(language);
   const [service, setService] = useState<ProjectType>("General construction");
   const [serviceRequestId, setServiceRequestId] = useState(0);
+  const [formRequested, setFormRequested] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
@@ -68,6 +74,7 @@ export default function InquiryDrawer({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const open = (event: Event) => {
+      setFormRequested(true);
       const detail = (event as CustomEvent<{ service?: ProjectType }>).detail;
       if (detail?.service && projectTypes.includes(detail.service)) { setService(detail.service); setServiceRequestId((value) => value + 1); }
       if (dialogRef.current?.open) {
@@ -137,7 +144,7 @@ export default function InquiryDrawer({ children }: { children: ReactNode }) {
         <h2 id="inquiry-title">{hindi ? <>आपका अगला<br /><em>निर्माण।</em></> : <>Your next<br /><em>build starts here.</em></>}</h2>
         <p id="inquiry-description" className={styles.description}>{hindi ? "अपनी ज़रूरत और प्रोजेक्ट का आकार बताएं। हम अगले कदम पर बात कर सकते हैं।" : "A few details help us understand the work, the scale and what matters to you."}</p>
         <div className={styles.rule} aria-hidden="true"><span>01 / {hindi ? "आपकी योजना" : "Your brief"}</span><span>02 / {hindi ? "अगला कदम" : "Our conversation"}</span></div>
-        <ContactForm initialService={service} serviceRequestId={serviceRequestId} />
+        {formRequested && <ContactForm initialService={service} serviceRequestId={serviceRequestId} />}
       </div>
     </div>
   </dialog></>;

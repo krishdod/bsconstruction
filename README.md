@@ -15,10 +15,11 @@ Make a construction brand feel distinctive on a phone as well as a desktop, whil
 ## The experience
 
 - A larger brand mark and hero navigation that folds into one fixed menu control as you scroll.
-- Phone blueprint drawing, construction scan details and a building illustration that assembles through scrolling. Desktop adds layered project scenes and a larger process sequence.
+- Phone blueprint drawing and construction scan details. A consistent building illustration moves from blueprint to structural frame to a finished facade, with touch stage controls and replay. Desktop adds layered project scenes and a larger process sequence.
 - GSAP scroll cameras and parallax, with Framer Motion staggered process details. Moving text and desktop video have working pause/resume controls.
-- An interactive photograph/drawing comparison and selectable foundation, structure and detail layers.
-- Persisted dark/light appearance and English/Hindi navigation, hero copy and inquiry drawer. Other business content remains English, with language attributes for assistive technology.
+- An interactive photograph/drawing comparison and a tactile concrete, steel, timber and stone material library with keyboard/touch selection.
+- Three detailed concept stories with original schematic plans, construction stages and material decisions. All sample work and reference imagery stays explicitly illustrative.
+- Persisted dark/light appearance and English/Hindi throughout the bundled homepage, stories and inquiry drawer. Custom CMS copy keeps its original English language tag until approved translations are supplied.
 - Search and quick actions through **Ctrl+K / ⌘K**, or the search button inside the phone menu. Navigate to sections, change theme or switch language.
 - A desktop pointer that expands over interactive content. Touch and reduced-motion views retain native controls.
 - A slide-over project inquiry drawer with service pills, phone-led enquiries, area/budget fields, clear delivery status and an explicit email-draft fallback. WhatsApp drafts become available when a verified business number is configured.
@@ -30,6 +31,8 @@ Next.js 16 App Router · React 19 · TypeScript · GSAP / ScrollTrigger · Frame
 
 `next/image` reserves image space and uses blur-up placeholders. Cloudflare receives committed WebP variants through a custom responsive loader; normal Next.js hosting uses its server optimizer. Sanity images use its image CDN. Mobile skips the background video to avoid unnecessary download and playback costs.
 
+The inquiry form and command palette download on first use. Lenis loads only for large screens with a fine pointer. Phone scroll effects load on interaction; process GSAP enhancements load near their section. The blueprint/facade and material controls use native browser features without an animation-library download. Static content remains readable before enhancement code arrives.
+
 ## Commercial handover
 
 Business identity, contact details, English/Hindi branding, company copy, brochure link and developer credit live in [`site.config.ts`](bhagwandas-site/src/config/site.config.ts). Update the config for another firm without searching through the components. Phone, WhatsApp, address, maps, hours and registration deliberately remain unset until verified details are supplied.
@@ -37,6 +40,8 @@ Business identity, contact details, English/Hindi branding, company copy, brochu
 Hero, service and conversation CTAs open the accessible project inquiry drawer. A service card preselects its service without erasing an existing draft. The drawer supports keyboard dismissal, focus return, phone-sized screens and English/Hindi validation. The inquiry requires name, phone and a message; email, location, area and budget are optional.
 
 Project cards expose Location, Scope, Scale and Status. Current photographs are labelled illustrative studies, with explicitly labelled sample locations and scales. Missing metadata in CMS projects is omitted. Approved projects can be entered through the bundled content layer or optional Sanity CMS.
+
+Bundled concept cards open statically generated `/projects/…` stories. Edit their English/Hindi narratives in [`projectStories.ts`](bhagwandas-site/src/lib/projectStories.ts). Only exact bundled concept identities get these sample-story links; verified or unrelated CMS projects never inherit invented narratives. Plans and axonometric diagrams are original illustrations, not construction documents or evidence of completed work.
 
 A **[two-page sample company profile](bhagwandas-site/public/company-profile.pdf)** is available from About, Contact and command-palette quick actions. Replace it with the client's approved PDF before handover. Direct phone and Google Maps links appear once their verified configuration is supplied. Demo mode shows separate, labelled sample office and business hours; client mode hides these examples and omits missing fields. Real contact settings remain unset.
 
@@ -86,7 +91,24 @@ Projects and process stages come from the shared content layer. Set `SANITY_PROJ
 
 For email, set runtime secrets `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` using a verified Resend sender. The server-owned recipient defaults to `krishdodiya0212@gmail.com`; `CONTACT_TO_EMAIL` can override it. Without those settings, no email is sent and the form offers an email draft. A success notice appears only after provider acceptance. [Complete integration instructions](bhagwandas-site/docs/INTEGRATIONS.md).
 
+`npm run check:contact` checks local configuration syntax without sending email or displaying secrets. Provider account/domain setup and an actual inbox delivery check remain pending.
+
 ## Measured quality
+
+
+### Story and materials revision — 2026-10-15
+
+The completed revision was measured against the same local production preview and Lighthouse presets. The [before-change mobile audit](bhagwandas-site/docs/performance/before-stories-mobile.json) records commit `b5775fc`; the reports below cover the story/material/loading revision in this branch.
+
+- **Mobile:** Performance 89 · Accessibility 100 · Best practices 100 · SEO 100. LCP 3.8 s, total blocking time 36 ms, CLS 0.
+- **Desktop:** Performance 97 · Accessibility 100 · Best practices 100 · SEO 100. LCP 0.9 s, total blocking time 37 ms, CLS below 0.001.
+
+Mobile performance improved from 82 to 89, with 20% less data transferred during the audit. These are lab snapshots, not physical-device or real-user measurements. Mobile LCP remains above the 2.5 s target, so further font/rendering work is still useful.
+
+[Current mobile report](bhagwandas-site/docs/performance/stories-mobile.html) · [Current desktop report](bhagwandas-site/docs/performance/stories-desktop.html) · [Project-story accessibility audit](bhagwandas-site/docs/performance/project-story-accessibility.json). Raw JSON sits beside each report.
+
+
+### Earlier baseline
 
 Baseline Lighthouse 13.5 audits on 2026-10-14 (commit `da932f0`, before the commercial inquiry drawer), using a local **production static export**, gzip delivery, default dark/English settings and Chrome headless. Mobile uses Lighthouse's simulated mobile throttling; desktop uses its desktop preset. These are local lab measurements, not claims about the deployed host or every device.
 
@@ -97,7 +119,7 @@ Baseline Lighthouse 13.5 audits on 2026-10-14 (commit `da932f0`, before the comm
 
 [Mobile report](bhagwandas-site/docs/performance/mobile.report.html) · [Desktop report](bhagwandas-site/docs/performance/desktop.report.html) · raw JSON alongside each report. Mobile performance still has room to improve; animation/runtime and initial rendering costs remain. A 100 accessibility audit does not replace a full assistive-technology review.
 
-Validation includes clean lint, 23 integration/schema tests, both production build modes, and a successful Cloudflare Function bundle. Browser checks cover 320×568 through 1440×900, portrait/landscape, light/dark controls, Hindi on a small phone, search navigation, contact validation and the unconfigured delivery fallback. Responsive checks use Chromium viewport emulation; physical iOS/Android testing remains useful.
+Validation includes clean lint, 27 integration/schema/routing tests, both production build modes, and a successful Cloudflare Function bundle. Browser checks cover 320×568 through 1440×900, portrait/landscape, light/dark controls, Hindi on a small phone, search navigation, contact validation and the unconfigured delivery fallback. Responsive checks use Chromium viewport emulation; physical iOS/Android testing remains useful.
 
 ```sh
 npm run lint

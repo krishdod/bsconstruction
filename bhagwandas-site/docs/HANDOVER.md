@@ -20,6 +20,10 @@ This is a short editing checklist once the owner has supplied approved copy, pho
 
 Bundled projects and process copy are editable in `src/lib/fallbackContent.ts`. Optional [Sanity setup](../cms/sanity/README.md) lets the owner edit the published content in a CMS. CMS setup is not required; no CMS account is connected by default. Set build-time `SANITY_PROJECT_ID` and `SANITY_DATASET` only after creating the public dataset and publishing the expected content. CMS edits require a new build, optionally triggered by a private deploy hook. Failed or incomplete CMS content falls back to the bundled collection.
 
+The three detailed concept stories are authored in `src/lib/projectStories.ts` with English/Hindi copy, original schematic plans, stage descriptions and illustrative material choices. They are statically generated at `/projects/from-the-ground-up`, `/projects/every-line-matters` and `/projects/spaces-considered`. The gallery links only exact bundled concepts; verified projects and unrelated CMS items cannot inherit sample stories. Changing a bundled title/image requires updating its story identity too. Create approved real project narratives separately before converting this to a client portfolio.
+
+`MaterialLibrary.tsx` contains bilingual illustrative texture/applications copy. `SignatureStructure.tsx` contains the blueprint/frame/facade concept and stage controls. These procedural illustrations need no external assets. The bundled homepage and stories are bilingual; translate custom CMS content with owner approval rather than replacing it with bundled Hindi text.
+
 ## Free Cloudflare Pages deployment
 
 Connect this GitHub repository to a Pages project. Use these settings:
@@ -47,7 +51,7 @@ npm run build:cloudflare
 npm run preview:static
 ```
 
-Check a narrow phone, a tablet, desktop and short landscape view. Open and close the menu and inquiry drawer, navigate by keyboard, switch English/Hindi and dark/light, try Ctrl/⌘K, pause and resume motion, and verify there is no horizontal scrolling. Review every project crop, alt text and business claim. Confirm brochure download, developer link, contact validation and configured phone/WhatsApp links. Leave contact channels hidden when their details are unset.
+Check a narrow phone, a tablet, desktop and short landscape view. Open and close the menu and inquiry drawer, navigate by keyboard, switch English/Hindi and dark/light, try Ctrl/⌘K, pause and resume motion, and verify there is no horizontal scrolling. Open each project story, refresh its URL directly, select construction stages and materials, and try the story enquiry CTA. Review every project crop, alt text and business claim. Confirm brochure download, developer link, contact validation and configured phone/WhatsApp links. Leave contact channels hidden when their details are unset. Run `npm run check:contact` for local setup syntax; it cannot verify Cloudflare runtime secrets or actual inbox delivery.
 
 A plain static preview and `npm run dev` do not run Pages Functions. Follow `docs/INTEGRATIONS.md` to test the Function locally with Wrangler, then verify delivery on the real deployment. Without a configured email provider, the form keeps the enquiry and offers the email-draft fallback rather than claiming it was sent.
 

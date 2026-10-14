@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { imageSource } from "@/lib/imagery";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useSiteSettings } from "./SiteSettings";
 
 const videoPreference = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
 
@@ -18,6 +19,8 @@ function shouldLoadVideo() {
 }
 
 export default function HeroVideo() {
+  const { language } = useSiteSettings();
+  const hindi = language === "hi";
   const allowVideo = useSyncExternalStore(subscribeToVideoPreference, shouldLoadVideo, () => false);
   const [isPlaying, setIsPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -105,7 +108,7 @@ export default function HeroVideo() {
         </div>
       </div>
       {allowVideo && (
-        <button className="video-toggle" type="button" aria-label={isPlaying ? "Pause background video" : "Play background video"} onClick={togglePlayback}><span aria-hidden="true">{isPlaying ? "Ⅱ" : "▶"}</span> {isPlaying ? "Pause video" : "Play video"}</button>
+        <button className="video-toggle" type="button" onClick={togglePlayback}><span aria-hidden="true">{isPlaying ? "Ⅱ" : "▶"}</span> {hindi ? (isPlaying ? "वीडियो रोकें" : "वीडियो चलाएँ") : (isPlaying ? "Pause video" : "Play video")}</button>
       )}
     </>
   );

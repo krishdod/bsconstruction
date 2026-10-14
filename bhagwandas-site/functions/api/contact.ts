@@ -62,6 +62,17 @@ function senderIsValid(sender: string) {
   return emailAddress.safeParse(address).success;
 }
 
+// Return field names only, so setup diagnostics never print credentials or enquiries.
+export function contactConfigurationIssues(env: ContactEnvironment): string[] {
+  const issues: string[] = [];
+  const key = env.RESEND_API_KEY?.trim();
+  const sender = env.CONTACT_FROM_EMAIL?.trim();
+  if (!key || /[\r\n\u0000]/.test(key)) issues.push("RESEND_API_KEY");
+  if (!sender || !senderIsValid(sender)) issues.push("CONTACT_FROM_EMAIL");
+  if (!emailAddress.safeParse(env.CONTACT_TO_EMAIL?.trim() || contactEmail).success) issues.push("CONTACT_TO_EMAIL");
+  return issues;
+}
+
 export function createContactHandler({ fetcher = fetch, now = Date.now }: HandlerOptions = {}) {
   // A bounded, per-isolate guard supplements the honeypot. It is not a distributed quota.
   const rates = new Map<string, { count: number; resetAt: number }>();
@@ -104,7 +115,7 @@ export function createContactHandler({ fetcher = fetch, now = Date.now }: Handle
     const apiKey = env.RESEND_API_KEY?.trim();
     const sender = env.CONTACT_FROM_EMAIL?.trim();
     const recipient = env.CONTACT_TO_EMAIL?.trim() || contactEmail;
-    if (!apiKey || !sender || !senderIsValid(sender) || !emailAddress.safeParse(recipient).success) {
+    if (contactConfigurationIssues(env).length) {
       return json(503, { ok: false, code: "CONTACT_UNAVAILABLE" });
     }
     const retryAfter = rateLimit(request);

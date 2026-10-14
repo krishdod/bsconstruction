@@ -13,7 +13,15 @@ createServer(async (request, response) => {
     const path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
     let file = resolve(root, `.${path}`);
     if (file !== root && !file.startsWith(root + sep)) { response.writeHead(403).end(); return; }
-    if ((await stat(file)).isDirectory()) file = resolve(file, "index.html");
+    // Match Pages' clean HTML URLs, including routes with RSC asset directories.
+    const candidates = extname(file) ? [file] : [
+      ...(file === root ? [] : [`${file}.html`]), resolve(file, "index.html"),
+    ];
+    let found = false;
+    for (const candidate of candidates) {
+      try { if ((await stat(candidate)).isFile()) { file = candidate; found = true; break; } } catch { /* Try the next static route shape. */ }
+    }
+    if (!found) { response.writeHead(404).end("Not found"); return; }
     const extension = extname(file);
     let body = await readFile(file);
     const headers = { "Content-Type": types[extension] || "application/octet-stream", "Vary": "Accept-Encoding", "X-Content-Type-Options": "nosniff" };

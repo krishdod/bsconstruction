@@ -3,13 +3,12 @@
 import { Command } from "cmdk";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSiteSettings } from "./SiteSettings";
-import { requestCommandPalette } from "./ThemeLanguageControls";
 import { siteNavigation } from "./site-copy";
 import styles from "./CommandPalette.module.css";
 import { siteConfig } from "@/config/site.config";
 import { CLOSE_OVERLAYS, requestInquiry } from "./inquiry-events";
 
-export default function CommandPalette() {
+export default function CommandPalette({ requestId = 0 }: { requestId?: number }) {
   const { theme, language, setTheme, setLanguage } = useSiteSettings();
   const hindi = language === "hi";
   const [search, setSearch] = useState("");
@@ -66,28 +65,24 @@ export default function CommandPalette() {
     document.body.style.overflow = "hidden";
     window.dispatchEvent(new CustomEvent("experience:menu-change", { detail: { open: true } }));
     dialog.showModal();
+    window.dispatchEvent(new Event("experience:palette-opened"));
     focusFrameRef.current = requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
   }, []);
 
   useEffect(() => {
-    const shortcut = (event: KeyboardEvent) => {
-      if (event.isComposing || event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
-      event.preventDefault();
-      if (dialogRef.current?.open) closePalette();
-      else requestCommandPalette();
-    };
-    document.addEventListener("keydown", shortcut);
     const closeForOverlay = () => closePalette(false);
+    const closeForShortcut = () => closePalette();
     window.addEventListener(CLOSE_OVERLAYS, closeForOverlay);
-    window.addEventListener("experience:palette-ready", openPalette);
+    window.addEventListener("experience:palette-close", closeForShortcut);
     return () => {
-      document.removeEventListener("keydown", shortcut);
-      window.removeEventListener("experience:palette-ready", openPalette);
+      window.removeEventListener("experience:palette-close", closeForShortcut);
       window.removeEventListener(CLOSE_OVERLAYS, closeForOverlay);
       cancelAnimationFrame(focusFrameRef.current);
       releaseLock();
     };
-  }, [closePalette, openPalette, releaseLock]);
+  }, [closePalette, releaseLock]);
+
+  useEffect(() => { if (requestId) openPalette(); }, [requestId, openPalette]);
 
   const navigate = (hash: string) => {
     closePalette(false);
@@ -95,7 +90,7 @@ export default function CommandPalette() {
   };
 
   return (
-    <dialog ref={dialogRef} className={styles.dialog} aria-label={hindi ? "खोज और त्वरित विकल्प" : "Search and quick actions"} lang={language} data-lenis-prevent onClose={finishClose} onCancel={(event) => { event.preventDefault(); closePalette(); }} onClick={(event) => {
+    <dialog id="site-command-palette" ref={dialogRef} className={styles.dialog} aria-label={hindi ? "खोज और त्वरित विकल्प" : "Search and quick actions"} lang={language} data-lenis-prevent onClose={finishClose} onCancel={(event) => { event.preventDefault(); closePalette(); }} onClick={(event) => {
       if (event.target !== event.currentTarget) return;
       const bounds = event.currentTarget.getBoundingClientRect();
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closePalette();
@@ -122,7 +117,7 @@ export default function CommandPalette() {
             <Command.Item value="Light theme हल्का रूप" onSelect={() => { setTheme("light"); closePalette(); }}><span className={styles.preferenceIcon} aria-hidden="true">◐</span><span>{hindi ? "हल्का रूप" : "Light theme"}</span>{theme === "light" && <span className={styles.current}>{hindi ? "चुना हुआ" : "Current"}</span>}</Command.Item>
             <Command.Item value="Dark theme गहरा रूप" onSelect={() => { setTheme("dark"); closePalette(); }}><span className={styles.preferenceIcon} aria-hidden="true">◑</span><span>{hindi ? "गहरा रूप" : "Dark theme"}</span>{theme === "dark" && <span className={styles.current}>{hindi ? "चुना हुआ" : "Current"}</span>}</Command.Item>
             <Command.Item value="English language अंग्रेज़ी भाषा" onSelect={() => { setLanguage("en"); closePalette(); }}><span className={styles.preferenceIcon} aria-hidden="true">En</span><span lang="en">English</span>{language === "en" && <span className={styles.current}>{hindi ? "चुना हुआ" : "Current"}</span>}</Command.Item>
-            <Command.Item value="Hindi language हिन्दी हिंदी भाषा" onSelect={() => { setLanguage("hi"); closePalette(); }}><span className={styles.preferenceIcon} aria-hidden="true">अ</span><span lang="hi">हिन्दी</span>{language === "hi" && <span className={styles.current}>Current</span>}</Command.Item>
+            <Command.Item value="Hindi language हिन्दी हिंदी भाषा" onSelect={() => { setLanguage("hi"); closePalette(); }}><span className={styles.preferenceIcon} aria-hidden="true">अ</span><span lang="hi">हिन्दी</span>{language === "hi" && <span className={styles.current}>{hindi ? "चुना हुआ" : "Current"}</span>}</Command.Item>
           </Command.Group>
         </Command.List>
         <div className={styles.footer}><span>{hindi ? "↑ ↓ चुनें · Enter खोलें" : "↑ ↓ to choose · Enter to open"}</span><kbd>Esc</kbd></div>

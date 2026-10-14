@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
-import { createContactHandler, type ContactEnvironment } from "../functions/api/contact";
+import { contactConfigurationIssues, createContactHandler, type ContactEnvironment } from "../functions/api/contact";
 import { buildWhatsappUrl, contactEmail, contactMailto, contactRequestSchema, createContactSchema } from "../src/lib/contactSchema";
 
 const validValues = {
@@ -49,6 +49,12 @@ test("unconfigured integration returns503 and never pretends an enquiry was sent
 test("malformed provider configuration cannot be used as an email header", async () => {
   const response = await createContactHandler({ fetcher: neverFetch })({ request: request(), env: { ...configured, CONTACT_FROM_EMAIL: "hello@example.com\r\nBcc: attacker@example.com" } });
   assert.equal(response.status, 503);
+});
+
+test("setup diagnostics identify invalid fields without returning any secret values", () => {
+  assert.deepEqual(contactConfigurationIssues({}), ["RESEND_API_KEY", "CONTACT_FROM_EMAIL"]);
+  assert.deepEqual(contactConfigurationIssues(configured), []);
+  assert.deepEqual(contactConfigurationIssues({ ...configured, RESEND_API_KEY: "private\r\nvalue", CONTACT_TO_EMAIL: "invalid" }), ["RESEND_API_KEY", "CONTACT_TO_EMAIL"]);
 });
 
 test("foreign-origin submissions and unsupported methods are rejected before sending", async () => {

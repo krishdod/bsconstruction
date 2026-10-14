@@ -4,10 +4,15 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { siteConfig } from "@/config/site.config";
+import { brandFor } from "@/config/site.config";
+import { useSiteSettings } from "./SiteSettings";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ExperienceMotion() {
+  const { language } = useSiteSettings();
+  const hindi = language === "hi";
+  const brand = brandFor(language);
   const introRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -64,7 +69,7 @@ export default function ExperienceMotion() {
 
     const introContext = gsap.context(() => {
       // Do not cover already-readable content when hydration arrives on a slow connection.
-      if (reducedMotion.matches || performance.now() > 1800 || (window.location.hash && window.location.hash !== "#home")) {
+      if (reducedMotion.matches || window.matchMedia("(max-width: 767px), (pointer: coarse)").matches || performance.now() > 1800 || (window.location.hash && window.location.hash !== "#home")) {
         finishIntro(true);
         return;
       }
@@ -241,12 +246,12 @@ export default function ExperienceMotion() {
 
   return (
     <>
-      <div ref={introRef} className="intro-screen" aria-hidden="true" style={{ display: "none" }}>
+      <div ref={introRef} className="intro-screen" lang={language} aria-hidden="true" style={{ display: "none" }}>
         <div className="intro-grid" aria-hidden="true" />
         <div className="intro-scanline" aria-hidden="true" />
         <span className="intro-coordinate" aria-hidden="true">EST. {siteConfig.brand.establishedYear} / BUILT TO LAST</span>
         <div className="intro-content">
-          <p className="intro-kicker">Craft · Structure · Precision</p>
+          <p className="intro-kicker">{hindi ? "कारीगरी · संरचना · सटीकता" : "Craft · Structure · Precision"}</p>
           <div className="intro-orbit" aria-hidden="true">
             <svg className="intro-mark" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="120" cy="120" r="108" stroke="currentColor" strokeOpacity="0.2" strokeDasharray="3 8" />
@@ -264,11 +269,11 @@ export default function ExperienceMotion() {
               <text x="30" y="46" fill="currentColor" fontSize="7" letterSpacing="2" textAnchor="middle">{siteConfig.brand.shortCode}</text>
             </svg>
           </div>
-          <div className="intro-wordmark"><span>{siteConfig.brand.name}</span><small>{siteConfig.brand.suffix}</small></div>
+          <div className="intro-wordmark"><span>{brand.name}</span><small>{brand.suffix}</small></div>
           <div className="intro-rule" aria-hidden="true"><span className="intro-rule-fill" /></div>
-          <p className="intro-caption">Building with purpose since {siteConfig.brand.establishedYear}.</p>
+          <p className="intro-caption">{hindi ? `${siteConfig.brand.establishedYear} से उद्देश्यपूर्ण निर्माण।` : `Building with purpose since ${siteConfig.brand.establishedYear}.`}</p>
         </div>
-        <button type="button" className="intro-skip" onClick={() => skipRef.current?.()}>Skip intro <span aria-hidden="true">↗</span></button>
+        <button type="button" className="intro-skip" onClick={() => skipRef.current?.()}>{hindi ? "सीधे वेबसाइट पर जाएँ" : "Skip intro"} <span aria-hidden="true">↗</span></button>
       </div>
       <div ref={transitionRef} className="section-transition" aria-hidden="true" style={{ transform: "translateY(100%)", pointerEvents: "none" }}><span>+</span></div>
       <div ref={progressRef} className="scroll-progress" aria-hidden="true" style={{ transform: "scaleX(0)" }} />

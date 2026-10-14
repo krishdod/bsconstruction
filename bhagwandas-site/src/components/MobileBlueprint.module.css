@@ -8,6 +8,7 @@
 .heading > span:last-child { color: #ecc681; }
 .caption { margin-top: 7px; font-size: 6.5px; letter-spacing: .02em; }
 .caption i { height: 1px; flex: 1; background: #ecc68150; }
+.study:lang(hi) .heading, .study:lang(hi) .caption { font-size: 8px; line-height: 1.6; letter-spacing: normal; }
 @media (max-width: 767px) and (min-height: 560px) { .study { display: block; } }
 @media (max-width: 767px) and (min-height: 700px) {
   .study { top: 12px; width: clamp(180px, 56vw, 210px); }
