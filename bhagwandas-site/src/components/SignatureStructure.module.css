@@ -1,6 +1,7 @@
-.section { --ink: #27231c; --paper: #cbb68f; position: relative; isolation: isolate; overflow: hidden; padding-block: 88px; background: var(--paper); color: var(--ink); }
+.section { --ink: #27231c; --paper: #cbb68f; position: relative; isolation: isolate; overflow: clip; padding-block: 88px; background: var(--paper); color: var(--ink); }
 .section::before { content: ""; position: absolute; z-index: -1; inset: 0; background-image: linear-gradient(#27231c0a 1px, transparent 1px), linear-gradient(90deg, #27231c0a 1px, transparent 1px); background-size: 90px 90px; mask-image: linear-gradient(90deg, transparent, #000); pointer-events: none; }
-.layout { width: min(calc(100% - var(--page-gutter, 48px) * 2), 1280px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 46px; align-items: center; }
+.layout { width: min(calc(100% - var(--page-gutter, 48px) * 2), 1280px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); grid-template-areas: "copy drawing" "light drawing"; gap: 32px 46px; align-items: start; }
+.copy { grid-area: copy; }
 .copy, .drawing { min-width: 0; }
 .eyebrow { display: flex; align-items: center; gap: 11px; margin: 0 0 32px; font: 9px/1.8 var(--font-geist-mono), monospace; letter-spacing: .12em; text-transform: uppercase; color: #56462e; }
 .eyebrow > span { font-size: 22px; color: var(--ink); }
@@ -17,7 +18,8 @@
 .stageCopy h3 { font-size: 16px; font-weight: 500; letter-spacing: -.025em; margin: 0 0 9px; }
 .stageCopy p { font-size: 12px; line-height: 1.8; margin: 0 0 14px; color: #51432e; }
 .stageCopy small { display: block; font: 8px/1.8 var(--font-geist-mono), monospace; text-transform: uppercase; letter-spacing: .06em; color: #59482f; }
-.drawing { margin: 0; }
+.drawing { grid-area: drawing; margin: 0; }
+@media (min-width: 768px) and (min-height: 720px) { .drawing { position: sticky; top: 100px; } }
 .drawingHeading, .drawingCaption { display: flex; align-items: center; justify-content: space-between; gap: 14px; color: #51432e; font: 8px/1.8 var(--font-geist-mono), monospace; letter-spacing: .06em; text-transform: uppercase; }
 .drawingHeading { padding-bottom: 14px; border-bottom: 1px solid #27231c40; }
 .drawingHeading > span:first-child { color: var(--ink); }
@@ -30,6 +32,18 @@
 .stageButton[aria-pressed="true"] i::after { transform: scaleX(1); }
 .stageButton:hover { color: var(--ink); }
 .svg { display: block; width: 100%; height: auto; max-height: 600px; overflow: visible; }
+.skyWash { opacity: .65; pointer-events: none; }
+.sunStudy { fill: none; stroke-dasharray: none; }
+.sunPath { stroke: #59482f55; stroke-width: .9; stroke-dasharray: 2 7; }
+.sunTrace { stroke: #59482f; stroke-width: 1; fill: none; }
+.sunRay { stroke: #76532b55; stroke-width: .8; stroke-dasharray: 3 9; }
+.sunMarker { fill: none; stroke: #66502f; stroke-width: 1; }
+.sunMarker circle:first-child { fill: #ddc99e; stroke: #66502f66; }
+.sunMarker circle:nth-child(2) { fill: #7d542a; stroke: none; }
+.sunStudy text { fill: #56462e; stroke: none; font: 9px var(--font-geist-mono), monospace; text-transform: uppercase; letter-spacing: .06em; }
+.castShadow { fill: #47351e; opacity: .17; stroke: none; stroke-dasharray: none; }
+.drawing[data-stage="0"] .castShadow { opacity: 0; }
+.drawing[data-stage="1"] .castShadow { opacity: .1; }
 .guides { fill: none; stroke: #27231c28; stroke-width: .7; }
 .guides text { fill: #645338; stroke: none; font: 7px var(--font-geist-mono), monospace; }
 .orbit { fill: none; stroke: #66543978; stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: .67; transition: stroke-dashoffset 1.2s; }
@@ -44,13 +58,13 @@
 .frameLine { fill: none; stroke: #3b3020; stroke-width: 2; }
 .slabTop { fill: #cbb68fc9; stroke: #51422e; stroke-width: 1; transition: fill .8s; }
 .slabSide { fill: #9b8461; stroke: #51422e; stroke-width: .8; transition: fill .8s; }
-.roofTop { fill: #dcc8a5; stroke: #51422e; stroke-width: 1; transition: fill .8s; }
+.roofTop { fill: var(--roof-light, #dcc8a5); stroke: #51422e; stroke-width: 1; transition: fill .8s; }
 .roofSide { fill: #967d57; stroke: #51422e; stroke-width: .9; transition: fill .8s; }
 .skylight { fill: #8e80689c; stroke: #51422e; stroke-width: 1; transition: fill .8s; }
 .exterior { opacity: 0; transform: translateY(12px); transition: opacity 1s, transform 1s; }
 .facadeLines { fill: none; stroke: #755e3d; stroke-width: 1; }
 .windows { stroke: #685d46; stroke-width: 1.2; }
-.warmWindow { fill: #e8bb75; stroke: #685d46; stroke-width: 1; }
+.warmWindow { fill: #ffd18a; stroke: #685d46; stroke-width: 1; opacity: var(--warm-window-opacity, .25); }
 .door { fill: #5b4a35; stroke: #423423; stroke-width: 1.5; }
 .doorLine { fill: none; stroke: #d0b68b; stroke-width: 1; }
 .windowReflection { fill: none; stroke: #e0e7d8a3; stroke-width: 1; }
@@ -70,14 +84,45 @@
 .drawing[data-stage="0"] .svg { stroke-dasharray: 3 3; }
 .drawing[data-stage="2"] .frame { opacity: .25; }
 .drawing[data-stage="2"] .exterior, .drawing[data-stage="2"] .landscape { opacity: 1; transform: translateY(0); }
-.drawingCaption { border-top: 1px solid #27231c40; padding-top: 8px; font-size: 7px; }
+.drawingCaption { border-top: 1px solid #27231c40; padding-top: 8px; font-size: 9px; flex-wrap: wrap; row-gap: 4px; }
 .drawingCaption > span { max-width: 32ch; }
-.drawingCaption button { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-height: 44px; gap: 7px; padding: 8px 0 8px 12px; color: var(--ink); border: 0; background: transparent; font: inherit; text-transform: uppercase; cursor: pointer; }
+.drawingCaption button { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-height: 44px; gap: 7px; margin-left: auto; padding: 8px 0 8px 12px; color: var(--ink); border: 0; background: transparent; font: 11px/1.6 var(--font-geist-mono), monospace; text-transform: uppercase; cursor: pointer; }
 .drawingCaption button > span { font-size: 20px; }
+.daylightPanel { grid-area: light; min-width: 0; position: relative; padding: 24px 26px 20px; border: 1px solid #51432e50; background: #f4e5c432; box-shadow: 4px 4px 0 #51432e0e; }
+.daylightPanel::before, .daylightPanel::after { content: ""; position: absolute; width: 7px; height: 7px; border-color: #51432e; border-style: solid; pointer-events: none; }
+.daylightPanel::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+.daylightPanel::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+.daylightHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; color: #51432e; font: 9px/1.8 var(--font-geist-mono), monospace; letter-spacing: .1em; text-transform: uppercase; }
+.daylightHeading i { opacity: .65; font-style: normal; margin-left: 8px; }
+.lightIndicator { width: 13px; height: 13px; flex: 0 0 auto; border: 1px solid #51432e; border-radius: 50%; background: linear-gradient(90deg, #51432e 50%, transparent 50%); transform: rotate(calc(var(--sun-warmth, 0) * 160deg)); }
+.daylightTitle { color: var(--ink); font-size: clamp(19px, 2vw, 27px); font-weight: 450; letter-spacing: -.035em; line-height: 1.3; margin: 0 0 24px; }
+.rangeHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #51432e; font-size: 12px; line-height: 1.6; }
+.rangeHeading output { color: var(--ink); font-size: 12px; }
+.rangeHeading output span { display: inline-block; width: 4ch; text-align: end; color: #655237; font-family: var(--font-geist-mono), monospace; margin-left: 8px; font-size: 10px; }
+.daylightRange { display: block; appearance: none; -webkit-appearance: none; height: 44px; width: 100%; padding: 0; margin: 4px 0 2px; background: transparent; border: 0; cursor: ew-resize; touch-action: pan-y; accent-color: var(--ink); }
+.daylightRange::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, #48371c 0 var(--light-position, 50%), #48371c38 var(--light-position, 50%) 100%); }
+.daylightRange::-moz-range-track { height: 2px; background: #48371c38; }
+.daylightRange::-moz-range-progress { height: 2px; background: #48371c; }
+.daylightRange::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin-top: -10px; background: var(--ink); border: 5px solid #d4c099; border-radius: 50%; box-shadow: 0 0 0 1px #53432c; }
+.daylightRange::-moz-range-thumb { width: 12px; height: 12px; background: var(--ink); border: 5px solid #d4c099; border-radius: 50%; box-shadow: 0 0 0 1px #53432c; }
+.daylightRange:focus-visible, .lightPresets button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.lightPresets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lightPresets button { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 8px 7px; border: 1px solid #51432e40; background: transparent; color: #51432e; font-size: 11px; line-height: 1.5; cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
+.lightPresets button > span { font: 7px var(--font-geist-mono), monospace; opacity: .8; }
+.lightPresets button > i { width: 4px; height: 4px; flex: 0 0 auto; border: 1px solid currentColor; border-radius: 50%; }
+.lightPresets button[aria-pressed="true"] { color: #eddec0; background: var(--ink); border-color: var(--ink); }
+.lightPresets button[aria-pressed="true"] > i { background: currentColor; }
+.lightPresets button:hover { border-color: var(--ink); }
+.lightHint { color: #59482f; font: 11px/1.8 var(--font-geist-mono), monospace; margin: 13px 0 0; }
+.lightNote { max-width: 56ch; font-size: 12px; color: #51432e; line-height: 1.7; margin: 7px 0 0; }
 .section[lang="hi"] .title { font-size: clamp(40px, 5.1vw, 76px); line-height: 1.3; letter-spacing: -.035em; }
 .section[lang="hi"] .title > span:last-child { color: #645136; -webkit-text-stroke: 0; }
 .section[lang="hi"] .stageButton { font-size: 13px; }
+.section[lang="hi"] .daylightTitle { line-height: 1.6; letter-spacing: 0; }
+.section[lang="hi"] .lightPresets button { font-size: 13px; }
 @media (max-width: 1099px) { .layout { gap: 28px; } .section { padding-block: 64px; } .title { font-size: 6.2vw; } .stageCopy { margin-top: 32px; } .stageButton { font-size: 10px; gap: 6px; } }
-@media (max-width: 767px) { .layout { grid-template-columns: minmax(0,1fr); gap: 36px; } .title { font-size: clamp(46px, 10.6vw, 78px); } .section[lang="hi"] .title { font-size: clamp(34px, 9vw, 64px); } .statement { max-width: 48ch; font-size: 13px; margin-block: 22px 16px; } .eyebrow { margin-bottom: 24px; } .stageCopy { margin-top: 28px; min-height: 150px; max-width: 100%; } .svg { max-height: 560px; } .stageButton { font-size: 12px; min-height: 48px; } .drawingCaption { font-size: 7px; } }
-@media (max-width: 399px) { .section { padding-block: 54px; } .title { font-size: 43px; } .eyebrow { font-size: 8px; } .stageCopy { grid-template-columns: 30px minmax(0,1fr); gap: 12px; min-height: 172px; } .stageCopy h3 { font-size: 15px; } .stageButton { font-size: 11px; gap: 5px; } .controls { gap: 8px; } .drawingHeading { font-size: 7px; } .drawingCaption { gap: 9px; font-size: 6px; } .drawingCaption button { padding-left: 0; } }
-@media (prefers-reduced-motion: reduce) { .foundation, .frame, .floorOne, .floorTwo, .roof, .orbit, .exterior, .landscape, .foundationTop, .foundationSide, .slabTop, .slabSide, .roofTop, .roofSide, .skylight, .stageButton i::after, .cta > span { transition: none; } }
+@media (max-width: 767px) { .layout { grid-template-columns: minmax(0,1fr); grid-template-areas: "copy" "drawing" "light"; gap: 28px; } .title { font-size: clamp(46px, 10.6vw, 78px); } .section[lang="hi"] .title { font-size: clamp(34px, 9vw, 64px); } .statement { max-width: 48ch; font-size: 13px; margin-block: 22px 16px; } .eyebrow { margin-bottom: 24px; } .stageCopy { margin-top: 28px; min-height: 150px; max-width: 100%; } .svg { max-height: 560px; } .stageButton { font-size: 12px; min-height: 48px; } .drawingCaption { font-size: 9px; } }
+@media (max-width: 399px) { .section { padding-block: 54px; } .title { font-size: 43px; } .eyebrow { font-size: 8px; } .stageCopy { grid-template-columns: 30px minmax(0,1fr); gap: 12px; min-height: 172px; } .stageCopy h3 { font-size: 15px; } .stageButton { font-size: 11px; gap: 5px; } .controls { gap: 8px; } .drawingHeading { font-size: 7px; } .drawingCaption { gap: 9px; font-size: 9px; } .drawingCaption button { padding-left: 0; } }
+@media (max-width: 599px) { .daylightPanel { padding: 20px 18px 18px; } .daylightTitle { font-size: 22px; margin-bottom: 20px; } .daylightHeading { font-size: 8px; margin-bottom: 12px; } .lightPresets { gap: 7px; } .lightPresets button { gap: 6px; font-size: 12px; } .lightPresets button > span { display: none; } }
+@media (max-width: 767px) and (max-height: 699px) { .svg { max-height: 220px; } .daylightPanel { padding: 16px; } .daylightTitle, .lightHint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .foundation, .frame, .floorOne, .floorTwo, .roof, .orbit, .exterior, .landscape, .foundationTop, .foundationSide, .slabTop, .slabSide, .roofTop, .roofSide, .skylight, .stageButton i::after, .cta > span, .lightPresets button { transition: none; } }

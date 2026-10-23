@@ -19,13 +19,7 @@ import Localized from "@/components/Localized";
 import MaterialLibrary from "@/components/MaterialLibrary";
 import { getProjectStoryHref } from "@/lib/projectStories";
 import type { ProjectStudy } from "@/lib/siteContent";
-import serviceStyles from "./services.module.css";
-
-const services = [
-  { service: "General construction" as const, number: "01", title: "General contracting", titleHi: "जनरल कॉन्ट्रैक्टिंग", description: "Careful coordination of the people, materials and work that bring your building plans to life.", descriptionHi: "आपके भवन की योजना को साकार करने के लिए टीम, सामग्री और काम के बीच सावधानी से तालमेल।" },
-  { service: "Construction management" as const, number: "02", title: "Construction management", titleHi: "निर्माण प्रबंधन", description: "A clear plan, practical scheduling and communication throughout the construction process.", descriptionHi: "निर्माण के हर चरण में स्पष्ट योजना, व्यावहारिक समय-सारणी और नियमित संवाद।" },
-  { service: "Interior finishing" as const, number: "03", title: "Interior finishing", titleHi: "इंटीरियर फिनिशिंग", description: "Attention to the details, materials and finishes that make a space feel complete.", descriptionHi: "जगह को पूर्ण बनाने वाली सामग्री, फिनिश और हर छोटी बारीकी पर ध्यान।" },
-];
+import ServicesRegister from "@/components/ServicesRegister";
 
 // Only bundled illustrative copy is translated here. Custom CMS copy keeps its
 // original language until the owner supplies an approved translation.
@@ -74,7 +68,7 @@ export default async function Home() {
           <div className="hero-grid" aria-hidden="true" />
           <div className="hero-crosshair hero-crosshair-one" aria-hidden="true" />
           <div className="hero-crosshair hero-crosshair-two" aria-hidden="true" />
-          <HeroCopy signature={<div className="hero-signature" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none"><circle cx="90" cy="90" r="76" /><circle cx="90" cy="90" r="60" strokeDasharray="2 8" /><path d="M90 0v180M0 90h180M47 127V68l43-25 43 25v59H47Z" /><path d="m47 68 43 24 43-24M90 92v35M67 80v47M113 80v47" /></svg><Localized en={<>Precision.<br />Purpose.<br />Progress.</>} hi={<>सटीकता।<br />उद्देश्य।<br />प्रगति।</>} /></div>} />
+          <HeroCopy />
         </section>
         </div>
 
@@ -90,19 +84,7 @@ export default async function Home() {
               </div>
               <ConstructionLens />
             </div>
-            <div className={serviceStyles.register}>
-              <div className={serviceStyles.registerHeading} aria-hidden="true"><span><Localized en="Our capabilities" hi="हमारी विशेषज्ञता" /></span><span><Localized en="From plan to finishing detail" hi="योजना से अंतिम बारीकी तक" /></span></div>
-              {services.map((service) => (
-                <article key={service.number} data-reveal="card">
-                  <InquiryLink service={service.service} className={serviceStyles.row}>
-                    <span className={serviceStyles.number} aria-hidden="true">{service.number}</span>
-                    <h3><Localized en={service.title} hi={service.titleHi} /></h3>
-                    <p><Localized en={service.description} hi={service.descriptionHi} /></p>
-                    <span className={serviceStyles.arrow} aria-hidden="true">↗</span>
-                  </InquiryLink>
-                </article>
-              ))}
-            </div>
+            <ServicesRegister />
           </div>
         </section>
 
