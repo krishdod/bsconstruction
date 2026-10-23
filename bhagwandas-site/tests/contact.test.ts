@@ -3,6 +3,7 @@ import test from "node:test";
 import { randomUUID } from "node:crypto";
 import { contactConfigurationIssues, createContactHandler, type ContactEnvironment } from "../functions/api/contact";
 import { buildWhatsappUrl, contactEmail, contactMailto, contactRequestSchema, createContactSchema } from "../src/lib/contactSchema";
+import { contactFailureReason, matchesSubmittedContactDraft } from "../src/lib/contactSubmission";
 
 const validValues = {
   name: "  Asha Patel  ", phone: "+91 98765 43210", email: "asha@example.com", projectType: "General construction" as const,
@@ -138,17 +139,69 @@ test("only server configuration can change the recipient", async () => {
   assert.equal(response.status, 202);
 });
 
-test("upstream rejection, malformed acknowledgement and network failure never become success", async () => {
+test("explicit provider rejection reports unavailable delivery", async () => {
+  const response = await createContactHandler({ fetcher: async () => Response.json({ message: "private-provider-detail" }, { status: 422 }) })({ request: request(), env: configured });
+  assert.equal(response.status, 502);
+  const result = await response.json();
+  assert.deepEqual(result, { ok: false, code: "DELIVERY_UNAVAILABLE" });
+  assert.equal(contactFailureReason(response.status, result.code), "unavailable");
+});
+
+test("uncertain provider outcomes never claim success or definite failure", async () => {
   const mocks: Array<typeof fetch> = [
-    async () => Response.json({ message: "private-provider-detail" }, { status: 422 }),
     async () => Response.json({ message: "missing id" }),
+    async () => new Response("invalid JSON", { status: 200 }),
+    async () => Response.json({ message: "private-provider-detail" }, { status: 500 }),
+    async () => Response.json({ message: "private-provider-detail" }, { status: 408 }),
+    async () => Response.json({ message: "private-provider-detail" }, { status: 409 }),
     async () => { throw new Error("private-network-detail"); },
   ];
   for (const fetcher of mocks) {
     const response = await createContactHandler({ fetcher })({ request: request(), env: configured });
     assert.equal(response.status, 502);
-    assert.deepEqual(await response.json(), { ok: false, code: "DELIVERY_UNAVAILABLE" });
+    const result = await response.json();
+    assert.deepEqual(result, { ok: false, code: "DELIVERY_UNCONFIRMED" });
+    assert.equal(contactFailureReason(response.status, result.code), "unconfirmed");
   }
+});
+
+test("contact failure messaging distinguishes pre-send failures from missing acknowledgements", () => {
+  assert.equal(contactFailureReason(503, "CONTACT_UNAVAILABLE"), "unavailable");
+  assert.equal(contactFailureReason(429, "RATE_LIMITED"), "limited");
+  assert.equal(contactFailureReason(404, undefined), "unavailable");
+  assert.equal(contactFailureReason(500, undefined), "unconfirmed");
+  assert.equal(contactFailureReason(200, undefined), "unconfirmed");
+});
+
+test("an uncertain send can be retried with the same provider idempotency reference", async () => {
+  const submissionId = randomUUID();
+  const references: string[] = [];
+  const handler = createContactHandler({ fetcher: async (_input, options) => {
+    references.push(new Headers(options?.headers).get("Idempotency-Key") ?? "");
+    if (references.length === 1) throw new Error("Acknowledgement connection lost after acceptance");
+    return Response.json({ id: "original-provider-acceptance" });
+  } });
+  const payload = { ...validValues, submissionId };
+  const uncertain = await handler({ request: request(payload), env: configured });
+  assert.deepEqual(await uncertain.json(), { ok: false, code: "DELIVERY_UNCONFIRMED" });
+  const retry = await handler({ request: request(payload), env: configured });
+  assert.equal(retry.status, 202);
+  assert.deepEqual(await retry.json(), { ok: true });
+  assert.deepEqual(references, [`contact/${submissionId}`, `contact/${submissionId}`]);
+});
+
+test("delayed success clears only the submitted draft and preserves newer edits", async () => {
+  const submitted = createContactSchema().parse(validValues);
+  let draft = { ...validValues };
+  let acknowledge!: () => void;
+  const acknowledgement = new Promise<void>((resolve) => { acknowledge = resolve; });
+  const canClear = acknowledgement.then(() => matchesSubmittedContactDraft(draft, submitted));
+  draft = { ...draft, message: "Please include the new garden extension in this enquiry." };
+  acknowledge();
+  assert.equal(await canClear, false);
+  assert.equal(matchesSubmittedContactDraft(validValues, submitted), true, "schema trimming must not keep an unchanged draft");
+  assert.equal(matchesSubmittedContactDraft({ ...validValues, message: "" }, submitted), false, "newly invalid edits must survive");
+  assert.equal(matchesSubmittedContactDraft({ ...validValues, projectType: "Interior finishing" }, submitted), false, "a newly selected service must survive");
 });
 
 test("rate guard limits each IP and resets after its window", async () => {

@@ -21,7 +21,7 @@ export default function MobileBlueprint() {
       stop();
       if (!phone.matches || !motion.matches || !document.documentElement.classList.contains("intro-complete")) return;
       study.querySelectorAll("[data-mobile-blueprint-line]").forEach((line, index) => {
-        animations.push(line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1200, delay: index * 45, easing: "ease-in-out" }));
+        animations.push(line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1200, delay: index * 45, easing: "ease-in-out", fill: "backwards" }));
       });
       const parts = [
         { selector: "[data-mobile-blueprint-base]", y: 10, opacity: 0.2, delay: 0, duration: 800 },
@@ -30,7 +30,7 @@ export default function MobileBlueprint() {
         { selector: "[data-mobile-blueprint-caption]", y: 5, opacity: 0, delay: 850, duration: 600 },
       ];
       for (const part of parts) study.querySelectorAll(part.selector).forEach((element) => {
-        animations.push(element.animate([{ transform: `translateY(${part.y}px)`, opacity: part.opacity }, { transform: "translateY(0)", opacity: 1 }], { duration: part.duration, delay: part.delay, easing: "cubic-bezier(.16,1,.3,1)" }));
+        animations.push(element.animate([{ transform: `translateY(${part.y}px)`, opacity: part.opacity }, { transform: "translateY(0)", opacity: 1 }], { duration: part.duration, delay: part.delay, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }));
       });
     };
     start();

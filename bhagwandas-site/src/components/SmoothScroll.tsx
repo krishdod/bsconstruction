@@ -72,7 +72,10 @@ export default function SmoothScroll({ children }: PropsWithChildren) {
       void document.fonts.ready.then(finish, finish);
     });
     const waitForLoad = document.readyState === "complete" ? Promise.resolve() : waitForEvent(window, "load", 2000);
-    const waitForIntro = root.classList.contains("intro-complete") ? Promise.resolve() : waitForEvent(window, "experience:intro-complete", 2200);
+    // Only the server-rendered homepage has an intro to finish.
+    const waitForIntro = !document.getElementById("home") || root.classList.contains("intro-complete")
+      ? Promise.resolve()
+      : waitForEvent(window, "experience:intro-complete", 2200);
     const initialLayout = Promise.all([waitForFonts, waitForLoad, waitForIntro]);
 
     const waitForMenuUnlock = () => {

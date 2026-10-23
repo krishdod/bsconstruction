@@ -5,6 +5,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { siteConfig } from "@/config/site.config";
 import { buildWhatsappUrl, contactEmail, contactMailto, createContactSchema, projectTypeLabel, projectTypes, type ContactValues, type ProjectType } from "@/lib/contactSchema";
+import { contactFailureReason, matchesSubmittedContactDraft } from "@/lib/contactSubmission";
 import { useSiteSettings } from "./SiteSettings";
 import styles from "./ContactForm.module.css";
 
@@ -22,7 +23,7 @@ const copy = {
     whatsappUnset: "WhatsApp enquiries will be available once a business number is added.", whatsappHint: "Opens WhatsApp with your draft. Review it and press Send there.",
     help: "If online sending is unavailable, you can open an email draft instead.", emailHelp: "You can also email us at", success: "Thank you. Your enquiry has been submitted.", dismiss: "Dismiss confirmation",
     openEmail: "Open enquiry email", emailDraft: "This opens a draft in your email app. Review it and press Send to contact us.",
-    unavailable: "Online sending is unavailable right now. Your enquiry has not been sent.", limited: "Please wait a few minutes before trying again. Your enquiry has not been sent.",
+    unavailable: "Online sending is unavailable right now. Please try again later or use your email app.", limited: "Please wait a few minutes before trying again.",
     unconfirmed: "We could not confirm your submission. You can retry, or send the enquiry from your email app.", invalid: "Your enquiry could not be submitted. Please check the fields or send it by email.",
     invalidField: "Please check this field and try again.",
   },
@@ -34,7 +35,7 @@ const copy = {
     whatsappUnset: "व्यावसायिक नंबर जोड़ने के बाद WhatsApp पर पूछताछ उपलब्ध होगी।", whatsappHint: "आपके ड्राफ़्ट के साथ WhatsApp खुलेगा। वहाँ उसे जाँचें और भेजें दबाएँ।",
     help: "ऑनलाइन भेजना उपलब्ध न हो तो ईमेल ड्राफ़्ट खोल सकते हैं।", emailHelp: "आप हमें इस पते पर भी ईमेल कर सकते हैं", success: "धन्यवाद। आपकी पूछताछ भेज दी गई है।", dismiss: "पुष्टि संदेश बंद करें",
     openEmail: "पूछताछ का ईमेल खोलें", emailDraft: "इससे आपके ईमेल ऐप में ड्राफ़्ट खुलेगा। उसे जाँचें और संपर्क करने के लिए भेजें दबाएँ।",
-    unavailable: "अभी ऑनलाइन भेजना उपलब्ध नहीं है। आपकी पूछताछ भेजी नहीं गई है।", limited: "दोबारा कोशिश करने से पहले कुछ मिनट रुकें। आपकी पूछताछ भेजी नहीं गई है।",
+    unavailable: "अभी ऑनलाइन भेजना उपलब्ध नहीं है। कुछ देर बाद दोबारा कोशिश करें या अपने ईमेल ऐप का उपयोग करें।", limited: "दोबारा कोशिश करने से पहले कुछ मिनट रुकें।",
     unconfirmed: "पूछताछ भेजे जाने की पुष्टि नहीं हो सकी। दोबारा कोशिश करें या अपने ईमेल ऐप से भेजें।", invalid: "पूछताछ भेजी नहीं जा सकी। फ़ील्ड जाँचें या ईमेल से भेजें।",
     invalidField: "कृपया इस फ़ील्ड को जाँचें और दोबारा कोशिश करें।",
   },
@@ -51,7 +52,7 @@ export default function ContactForm({ initialService = "General construction", s
   const controllerRef = useRef<AbortController | null>(null);
   const submissionRef = useRef<{ values: string; id: string } | null>(null);
   const initialValues = { ...emptyValues, projectType: initialService };
-  const { register, handleSubmit, reset, setError, setValue, trigger, control, formState: { errors, isSubmitting } } = useForm<ContactValues>({
+  const { register, handleSubmit, reset, getValues, setError, setValue, trigger, control, formState: { errors, isSubmitting } } = useForm<ContactValues>({
     resolver: zodResolver(schema), defaultValues: initialValues, mode: "onSubmit", reValidateMode: "onChange",
   });
   const values = useWatch({ control });
@@ -90,7 +91,7 @@ export default function ContactForm({ initialService = "General construction", s
       });
       const result = await response.json().catch(() => null);
       if (response.ok && result?.ok === true) {
-        reset({ ...emptyValues, projectType: submitted.projectType });
+        if (matchesSubmittedContactDraft(getValues(), submitted)) reset({ ...emptyValues, projectType: submitted.projectType });
         submissionRef.current = null;
         setNotice({ kind: "success" });
         onSuccess?.();
@@ -103,7 +104,7 @@ export default function ContactForm({ initialService = "General construction", s
           }
         }
         if (first) fallback("invalid");
-      } else fallback(response.status === 429 ? "limited" : "unavailable");
+      } else fallback(contactFailureReason(response.status, result?.code));
     } catch {
       if (controllerRef.current === controller) fallback("unconfirmed");
     } finally {

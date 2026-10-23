@@ -74,7 +74,10 @@ export default function CommandPalette({ requestId = 0 }: { requestId?: number }
     const closeForShortcut = () => closePalette();
     window.addEventListener(CLOSE_OVERLAYS, closeForOverlay);
     window.addEventListener("experience:palette-close", closeForShortcut);
+    // Browser history can navigate without selecting a palette item.
+    window.addEventListener("experience:navigation-start", closeForOverlay);
     return () => {
+      window.removeEventListener("experience:navigation-start", closeForOverlay);
       window.removeEventListener("experience:palette-close", closeForShortcut);
       window.removeEventListener(CLOSE_OVERLAYS, closeForOverlay);
       cancelAnimationFrame(focusFrameRef.current);
