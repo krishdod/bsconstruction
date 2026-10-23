@@ -132,50 +132,6 @@
   border-color: #79500f80;
 }
 
-/* Module overrides are scoped to their semantic region, never generated hashes. */
-:root[data-theme="light"] #solutions [class*="_registerHeading"] {
-  border-color: #79500f80;
-  color: var(--accent);
-}
-
-:root[data-theme="light"] #solutions [class*="_registerHeading"] > span:last-child {
-  color: var(--text-secondary);
-}
-
-:root[data-theme="light"] #solutions [class*="_row"] {
-  border-color: var(--border-subtle);
-  color: var(--text-primary);
-}
-
-:root[data-theme="light"] #solutions [class*="_row"]::before {
-  background: linear-gradient(90deg, #79500f0c, transparent);
-}
-
-:root[data-theme="light"] #solutions [class*="_row"]::after {
-  background: var(--accent);
-}
-
-:root[data-theme="light"] #solutions [class*="_row"] p {
-  color: var(--text-secondary);
-}
-
-:root[data-theme="light"] #solutions [class*="_number"] {
-  -webkit-text-stroke-color: #79500fb3;
-}
-
-:root[data-theme="light"] #solutions [class*="_row"]:is(:hover, :focus-visible) [class*="_number"] {
-  color: var(--accent);
-}
-
-:root[data-theme="light"] #solutions [class*="_arrow"] {
-  color: var(--accent);
-  border-color: #79500f66;
-}
-
-:root[data-theme="light"] #solutions [class*="_row"]:is(:hover, :focus-visible) [class*="_arrow"] {
-  background: #79500f12;
-}
-
 /* The interactive drawing stays dark; its external labels follow the page. */
 :root[data-theme="light"] #solutions [class*="_controlHeading"] label {
   color: var(--accent);

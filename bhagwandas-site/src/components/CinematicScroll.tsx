@@ -117,7 +117,6 @@ export default function CinematicScroll() {
         camera.to(".hero-camera", { scale: 1.16, yPercent: -5, duration: 1 }, 0);
         camera.to(".hero-media", { clipPath: "inset(5% 4% 7% 4% round 6px)", duration: 1 }, 0)
           .to(".hero-content", { y: -55, duration: 1 }, 0)
-          .to(".hero-signature", { rotation: 14, opacity: 0.25, duration: 1 }, 0)
           .to(".hero-grid", { opacity: 0.2, duration: 1 }, 0);
       }
 

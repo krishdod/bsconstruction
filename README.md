@@ -14,6 +14,9 @@ Make a construction brand feel distinctive on a phone as well as a desktop, whil
 
 ## The experience
 
+- An architectural field-journal opening: oversized “Vision. Made real.” typography, an animated isometric drawing and a direct invitation to play with light.
+- A photographic capabilities index. Choose a service to explore its materials and approach, then carry that selection into the enquiry drawer.
+- An interactive daylight studio: move a native slider or choose Morning, Midday and Evening to change the sun, shadows, facade and glazing. The desktop drawing stays beside the controls; short phone screens use a compact view. This is an artistic study, not a site-specific solar simulation.
 - A larger brand mark and hero navigation that folds into one fixed menu control as you scroll.
 - Phone blueprint drawing and construction scan details. A consistent building illustration moves from blueprint to structural frame to a finished facade, with touch stage controls and replay. Desktop adds layered project scenes and a larger process sequence.
 - GSAP scroll cameras and parallax, with Framer Motion staggered process details. Moving text and desktop video have working pause/resume controls.
@@ -119,7 +122,7 @@ Baseline Lighthouse 13.5 audits on 2026-10-14 (commit `da932f0`, before the comm
 
 [Mobile report](bhagwandas-site/docs/performance/mobile.report.html) · [Desktop report](bhagwandas-site/docs/performance/desktop.report.html) · raw JSON alongside each report. Mobile performance still has room to improve; animation/runtime and initial rendering costs remain. A 100 accessibility audit does not replace a full assistive-technology review.
 
-Validation includes clean lint, 27 integration/schema/routing tests, both production build modes, and a successful Cloudflare Function bundle. Browser checks cover 320×568 through 1440×900, portrait/landscape, light/dark controls, Hindi on a small phone, search navigation, contact validation and the unconfigured delivery fallback. Responsive checks use Chromium viewport emulation; physical iOS/Android testing remains useful.
+Validation includes clean lint, 31 integration/schema/routing tests, both production build modes, and a successful Cloudflare Function bundle. Browser checks cover 320×568 through 1440×900, portrait/landscape, light/dark controls, Hindi on a small phone, search navigation, contact validation and the unconfigured delivery fallback. Responsive checks use Chromium viewport emulation; physical iOS/Android testing remains useful. See the [23 October quality review](bhagwandas-site/docs/QUALITY_REVIEW.md) for the latest fixes, accessibility result and dependency audit limits.
 
 ```sh
 npm run lint

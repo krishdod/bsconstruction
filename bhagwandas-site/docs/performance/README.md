@@ -1,5 +1,13 @@
 # Lighthouse evidence
 
+### Architectural design — 2026-10-24 (India)
+
+The [architectural design accessibility audit](architectural-design-accessibility.json) scores 100 on the production homepage, including the new capabilities selector and daylight controls. Dialogs are closed during the automated audit. Native keyboard/range controls, selected-service enquiry handoff and narrow English/Hindi layouts were checked separately. Performance was not remeasured for this design revision.
+
+### UI review — 2026-10-23
+
+The [new accessibility-only audit](skill-review-accessibility.json) scores 100 on the static production homepage built with Next.js 16.4.3. It covers the default page with dialogs closed; keyboard and responsive interaction checks are described in the [quality review](../QUALITY_REVIEW.md). Performance was not remeasured in this pass. The figures below remain dated historical measurements.
+
 
 ### Story and materials revision — 2026-10-15
 

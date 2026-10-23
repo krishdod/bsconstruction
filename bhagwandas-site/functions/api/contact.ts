@@ -144,14 +144,18 @@ export function createContactHandler({ fetcher = fetch, now = Date.now }: Handle
           ].join("\n"),
         }),
       });
-      if (!upstream.ok) return json(502, { ok: false, code: "DELIVERY_UNAVAILABLE" });
+      if (!upstream.ok) {
+        // A client rejection confirms failure; timeouts, conflicts and server errors may follow acceptance.
+        const rejected = upstream.status >= 400 && upstream.status < 500 && upstream.status !== 408 && upstream.status !== 409;
+        return json(502, { ok: false, code: rejected ? "DELIVERY_UNAVAILABLE" : "DELIVERY_UNCONFIRMED" });
+      }
       const result: unknown = await upstream.json();
       if (!result || typeof result !== "object" || !("id" in result) || typeof result.id !== "string" || !result.id) {
-        return json(502, { ok: false, code: "DELIVERY_UNAVAILABLE" });
+        return json(502, { ok: false, code: "DELIVERY_UNCONFIRMED" });
       }
       return json(202, { ok: true });
     } catch {
-      return json(502, { ok: false, code: "DELIVERY_UNAVAILABLE" });
+      return json(502, { ok: false, code: "DELIVERY_UNCONFIRMED" });
     } finally {
       clearTimeout(timeout);
     }

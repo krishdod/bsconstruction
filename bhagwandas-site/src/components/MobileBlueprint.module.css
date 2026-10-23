@@ -1,4 +1,4 @@
-.study { display: none; position: absolute; z-index: 1; top: 24px; right: 0; width: 84px; color: #ecc681; pointer-events: none; }
+.study { display: none; position: absolute; z-index: 1; top: 24px; right: 0; width: 64px; color: #ecc681; pointer-events: none; }
 .drawing { display: block; width: 100%; height: auto; overflow: visible; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
 .drawing [data-mobile-blueprint-line] { stroke-dasharray: 1; stroke-dashoffset: 0; }
 .guides { stroke-width: .65; opacity: .4; }

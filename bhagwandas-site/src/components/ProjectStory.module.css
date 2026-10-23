@@ -100,7 +100,7 @@
 .timber { background: repeating-linear-gradient(90deg, #6d4625 0 2px, #a47843 2px 7px, #9a6e3b 7px 12px, #bb8f54 12px 18px, #82582e 18px 20px); }
 .metal { background: linear-gradient(120deg, #50442c, #ae9662 35%, #e6d19d 50%, #8e7548 70%, #5d4a2e); }
 .materialCard h3 { font-size: 19px; font-weight: 500; line-height: 1.6; margin-bottom: 12px; }
-.materialCard p { color: var(--text-secondary); font-size: 12px; line-height: 1.9; margin: 0; }
+.materialCard p { color: var(--text-secondary); font-size: 13px; line-height: 1.9; margin: 0; }
 .conclusion { text-align: center; display: flex; flex-direction: column; align-items: center; background: radial-gradient(ellipse at 50% 100%, #ecc68109, transparent 70%); }
 .conclusion h2 { max-width: 700px; }
 .conclusion .body { max-width: 680px; }
@@ -161,7 +161,6 @@
   .materialCard { display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1fr); gap: 0 20px; }
   .swatch { grid-row: span 2; aspect-ratio: 1; margin: 0; min-height: 130px; }
   .materialCard h3 { font-size: 17px; margin-bottom: 8px; }
-  .materialCard p { font-size: 11px; }
   .conclusion :global(.button) { gap: 15px; width: 100%; padding-inline: 16px; }
   .nextStudy { gap: 20px; padding-block: 32px; }
   .nextStudy strong { font-size: 15px; }
