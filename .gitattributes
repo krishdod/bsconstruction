@@ -1,2 +1,6 @@
 # Preserve PDF byte offsets on Windows and other checkouts.
 *.pdf binary
+
+# Lighthouse machine-generated audit artifacts are evidence, not application source.
+bhagwandas-site/docs/performance/*.html linguist-generated=true
+bhagwandas-site/docs/performance/*.json linguist-generated=true
