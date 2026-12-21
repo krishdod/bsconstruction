@@ -1,4 +1,4 @@
-# Quality review — 23 October 2026
+# Quality review - 23 October 2026
 
 Targeted UI/UX, interaction and contact-flow checks of the existing construction design.
 

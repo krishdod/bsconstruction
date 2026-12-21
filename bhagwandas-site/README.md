@@ -1,4 +1,4 @@
-# Bhagwandas & Sons — application
+# Bhagwandas & Sons - application
 
 The Next.js application for the construction website. See the [main project README](../README.md) for the demo, features, Lighthouse reports and hosting instructions.
 

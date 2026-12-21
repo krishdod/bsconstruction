@@ -37,7 +37,7 @@ export default function ServicesRegister() {
     <div className={styles.register} lang={language}>
       <div className={styles.heading}>
         <p>{hindi ? "हमारी विशेषज्ञता" : "Our capabilities"}</p>
-        <span aria-hidden="true">B+S / 01—03</span>
+        <span aria-hidden="true">B+S / 01-03</span>
       </div>
       <div className={styles.layout}>
         <div className={styles.index}>
@@ -61,7 +61,7 @@ export default function ServicesRegister() {
               <Image src={imageSource(capability.image)} alt={copy.alt} fill sizes="(max-width: 767px) calc(100vw - 40px), (min-width: 1400px) 580px, 45vw" placeholder="blur" blurDataURL={imageBlur(capability.image)} style={{ objectPosition: capability.position }} />
             </div>
             <div className={styles.photoShade} aria-hidden="true" />
-            <div className={styles.sheetTop} aria-hidden="true"><span>B+S / {capability.code}—0{selected + 1}</span><svg viewBox="0 0 24 24" fill="none"><path d="M12 0v24M0 12h24" /><circle cx="12" cy="12" r="6" /></svg></div>
+            <div className={styles.sheetTop} aria-hidden="true"><span>B+S / {capability.code}-0{selected + 1}</span><svg viewBox="0 0 24 24" fill="none"><path d="M12 0v24M0 12h24" /><circle cx="12" cy="12" r="6" /></svg></div>
             <figcaption className={styles.sheetBottom}><span className={styles.sheetNumber} aria-hidden="true">0{selected + 1}</span><span className={styles.reference}>{hindi ? "दृश्य संदर्भ / उदाहरणात्मक तस्वीर" : "Visual reference / illustrative imagery"}</span></figcaption>
             <div className={styles.measure} aria-hidden="true"><span>0</span><i /><span>1</span><i /><span>2</span><i /><span>3</span></div>
           </figure>

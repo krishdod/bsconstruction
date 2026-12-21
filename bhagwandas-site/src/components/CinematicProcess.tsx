@@ -198,7 +198,7 @@ export default function CinematicProcess({ chapters = fallbackProcess }: { chapt
                 </figure>
               ))}
 
-              <div className={styles.visualTop}><span>{siteConfig.brand.shortCode} / {hindi ? "काम के चरण" : "The process"}</span><span>01 — 03</span></div>
+              <div className={styles.visualTop}><span>{siteConfig.brand.shortCode} / {hindi ? "काम के चरण" : "The process"}</span><span>01 - 03</span></div>
               <span className={`${styles.corner} ${styles.cornerTop}`} />
               <span className={`${styles.corner} ${styles.cornerBottom}`} />
 

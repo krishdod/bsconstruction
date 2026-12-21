@@ -99,7 +99,7 @@ For email, set runtime secrets `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` using a
 ## Measured quality
 
 
-### Story and materials revision — 2026-10-15
+### Story and materials revision - 2026-10-15
 
 The completed revision was measured against the same local production preview and Lighthouse presets. The [before-change mobile audit](bhagwandas-site/docs/performance/before-stories-mobile.json) records commit `b5775fc`; the reports below cover the story/material/loading revision in this branch.
 
