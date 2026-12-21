@@ -2,9 +2,9 @@
 
 A cinematic construction website built around drawings, materials and the process of bringing a building to life.
 
-**[Live site](https://bhagwandasnsons.vercel.app/)** · **[Developer: Krish](https://krish-portfolio-one.vercel.app/)**
+**[Live site](https://construction-817.pages.dev/)** · **[Developer: Krish](https://krish-portfolio-one.vercel.app/)**
 
-The live host may show an earlier deployment; the latest source is on `codex/site-usability-performance`.
+The live site is hosted on Cloudflare Pages.
 
 ![Mobile blueprint, navigation and process walkthrough](bhagwandas-site/docs/demo.gif)
 
@@ -84,7 +84,7 @@ Import the GitHub repository as a **Pages** project with:
 
 Deploy through the Git-connected project so Cloudflare includes the `functions/` directory alongside the export. Static traffic stays static; only `/api/contact` invokes a Function. The build checks Pages' 25 MiB asset limit and excludes the unused oversized logo video from the generated upload. Source media stays intact.
 
-For the existing Vercel project, keep `bhagwandas-site` as the root and `npm run build` as the build command. The email backend in this change targets Cloudflare Pages Functions; standard Next.js development or Vercel hosting uses the form's fallback until an equivalent backend is provided.
+For an alternative Vercel deployment, keep `bhagwandas-site` as the root and `npm run build` as the build command. The email backend in this change targets Cloudflare Pages Functions; standard Next.js development or Vercel hosting uses the form's fallback until an equivalent backend is provided.
 
 ## Editable content and email
 
