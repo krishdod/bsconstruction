@@ -8,7 +8,7 @@
 
 A bilingual, responsive web experience that translates architectural drawings, construction processes and material studies into an accessible digital portfolio.
 
-[Explore the live demo](https://bhagwandasnsons.vercel.app/) · [Developer portfolio](https://krish-portfolio-one.vercel.app/) · [Engineering case study](PROJECT_GUIDE.md)
+[Explore the live demo](https://construction-817.pages.dev/) · [Developer portfolio](https://krish-portfolio-one.vercel.app/) · [Engineering case study](PROJECT_GUIDE.md)
 
 </div>
 
